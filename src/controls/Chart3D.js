@@ -129,7 +129,8 @@ export class Chart3D extends BaseControl3D {
     }
 
     renderChart(ctx, width, height) {
-        // Clear canvas
+        // Clear canvas (the background lets a little through, also of the previous chart)
+        ctx.clearRect(0, 0, width, height);
         ctx.fillStyle = 'rgba(26, 26, 46, 0.9)';
         ctx.fillRect(0, 0, width, height);
 
@@ -204,7 +205,20 @@ export class Chart3D extends BaseControl3D {
             ctx.lineTo(padding, height - padding);
             ctx.closePath();
             ctx.fill();
+
+            values.forEach((value, index) => {
+                this.drawLabel(ctx, this.data.labels[index], padding + (chartWidth / (values.length - 1 || 1)) * index, height - padding / 2);
+            });
         }
+    }
+
+    /** Names of the data and its values, large enough to be read on a phone */
+    drawLabel(ctx, text, x, y, color = '#ffffff') {
+        ctx.font = `600 ${Math.round(this.width * 4.6)}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = color;
+        ctx.fillText(text ?? '', x, y);
     }
 
     renderBarChart(ctx, width, height) {
@@ -241,6 +255,9 @@ export class Chart3D extends BaseControl3D {
                 ctx.strokeStyle = dataset.borderColor || '#4a9eff';
                 ctx.lineWidth = 2;
                 ctx.strokeRect(x, y, barWidth, barHeight);
+
+                this.drawLabel(ctx, this.data.labels[index], x + barWidth / 2, height - padding / 2);
+                this.drawLabel(ctx, value, x + barWidth / 2, y - padding / 2);
             });
         }
     }
@@ -257,7 +274,7 @@ export class Chart3D extends BaseControl3D {
 
             if (total === 0) return;
 
-            const colors = dataset.backgroundColor || [
+            const colors = Array.isArray(dataset.backgroundColor) ? dataset.backgroundColor : [
                 '#6bb6ff', '#ff6b6b', '#4ecdc4', '#ffe66d', '#a8e6cf',
                 '#ff8b94', '#95e1d3', '#f38181', '#aa96da', '#fcbad3'
             ];
@@ -278,6 +295,10 @@ export class Chart3D extends BaseControl3D {
                 ctx.strokeStyle = '#1a1a2e';
                 ctx.lineWidth = 2;
                 ctx.stroke();
+
+                const middle = currentAngle + sliceAngle / 2;
+                const distance = radius * (this.chartType === 'doughnut' ? 0.8 : 0.65);
+                this.drawLabel(ctx, this.data.labels[index], centerX + Math.cos(middle) * distance, centerY + Math.sin(middle) * distance, '#1a1a2e');
 
                 currentAngle += sliceAngle;
             });

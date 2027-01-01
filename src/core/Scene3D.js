@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { getHTMLOverlay } from '../utils/HTMLOverlay.js';
 import { ControlRegistry } from './ControlRegistry.js';
+import { AdaptiveResolution } from '../utils/AdaptiveResolution.js';
 
 export class Scene3D {
     /**
@@ -51,10 +52,11 @@ export class Scene3D {
         this.renderer = new THREE.WebGLRenderer({
             canvas: this.canvas,
             antialias: true,
-            alpha: true
+            alpha: true,
+            stencil: true // For PortalWindow
         });
         this.renderer.setSize(width, height);
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        this.resolution = new AdaptiveResolution(this.renderer);
 
         // Enable shadows
         this.renderer.shadowMap.enabled = true;
@@ -232,7 +234,8 @@ export class Scene3D {
     _bindPointerEvents(canvas) {
         let hovered = null;
         let pressed = null;
-        let touched = null;
+        let touched = null; // Control under a finger that has not moved yet, and where the finger is
+        let start = null; // Where the pointer went down
 
         const leave = (e) => {
             hovered.onMouseMove(e);
@@ -262,24 +265,43 @@ export class Scene3D {
             pressed = null;
         };
 
+        // OrbitControls starts turning the camera on pointerdown, so a dragged control has to be noticed before it
+        canvas.addEventListener('pointerdown', (e) => {
+            start = { x: e.clientX, y: e.clientY };
+            if (!this.controls.enabled || !this._controlAt(e)?.usesDrag) return;
+            this.controls.enabled = false;
+            const free = () => {
+                this.controls.enabled = true;
+                window.removeEventListener('pointerup', free);
+                window.removeEventListener('pointercancel', free);
+            };
+            window.addEventListener('pointerup', free);
+            window.addEventListener('pointercancel', free);
+        }, { capture: true });
+
         canvas.addEventListener('mousemove', move);
         canvas.addEventListener('mousedown', (e) => press(e, this._controlAt(e)));
         window.addEventListener('mouseup', release);
-        canvas.addEventListener('click', (e) => this._controlAt(e)?.onMouseClick(e));
+        canvas.addEventListener('click', (e) => {
+            if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) return; // The end of a drag
+            this._controlAt(e)?.onMouseClick(e);
+        });
 
         // Touch: only drags are handled here, the browser turns taps into the mouse events above
         const toPointer = ({ clientX, clientY }) => ({ clientX, clientY, target: canvas });
 
         canvas.addEventListener('touchstart', (e) => {
-            touched = e.touches.length === 1 ? this._controlAt(e.touches[0]) : null;
+            const control = e.touches.length === 1 ? this._controlAt(e.touches[0]) : null;
+            touched = control && { control, pointer: toPointer(e.touches[0]) };
         }, { passive: true });
 
         canvas.addEventListener('touchmove', (e) => {
             if (e.touches.length !== 1) return; // Not for pinch
             const pointer = toPointer(e.touches[0]);
-            if (touched && !pressed) press(pointer, touched);
+            if (touched?.control.usesDrag && e.cancelable) e.preventDefault(); // The page must not scroll meanwhile
+            if (touched && !pressed) press(touched.pointer, touched.control); // Where the finger came down, not where it is now
             move(pointer);
-        }, { passive: true });
+        }, { passive: false });
 
         canvas.addEventListener('touchend', (e) => {
             const pointer = toPointer(e.changedTouches[0]);
@@ -332,6 +354,7 @@ export class Scene3D {
     }
 
     render() {
+        this.resolution.update();
         this.controls.update();
         this.renderer.render(this.scene, this.camera);
 

@@ -32,6 +32,7 @@ let stage; // Created when the first live component is shown
 let wanted; // The newest request. Loading takes time, and the visitor may have moved on.
 
 async function onStage(item) {
+    const panel = $('#helpers'); // Belongs to this view
     wanted = item;
     stageBox.hidden = !item;
     applyTheme();
@@ -47,6 +48,7 @@ async function onStage(item) {
         if (wanted !== item) return;
         ready.start();
         await ready.show(item);
+        if (wanted === item && panel?.isConnected) ready.help(panel);
     } catch (error) {
         // No WebGL, or the library could not be loaded. The rest of the site works without it.
         console.error(error);
@@ -54,6 +56,9 @@ async function onStage(item) {
     }
     if (wanted === item) stageBox.classList.remove('is-loading');
 }
+
+// The stage ends where the panel begins
+const panelSize = new ResizeObserver(([{ target }]) => document.documentElement.style.setProperty('--panel', `${target.offsetHeight}px`));
 
 /** The name fills the width of the stage, on one line or on two when the stage is narrow. */
 function fitName() {
@@ -101,14 +106,14 @@ const views = {
         view.innerHTML = `
             <h1 class="sr-only">${escape(item.title)}</h1>
             <div class="stage-bar">
-                <p class="stage-about"><strong>${escape(item.kind)}</strong><span>${escape(item.text)}</span></p>
+                ${usePanel(item)}
                 <div class="stepper">
                     <a href="#/stage/${live.at(index - 1).id}" data-step aria-label="Previous component">${icon('left')}</a>
                     <span>${index + 1} / ${live.length}</span>
                     <a href="#/stage/${live[(index + 1) % live.length].id}" data-step aria-label="Next component">${icon('right')}</a>
                 </div>
                 <div class="actions">
-                    <a class="button" href="#/docs/getting-started">Get started</a>
+                    <a class="button wide-only" href="#/docs/getting-started">Get started</a>
                     <a class="button primary" href="${hrefOf(item)}">See the code</a>
                 </div>
             </div>`;
@@ -150,7 +155,7 @@ const views = {
         const users = item.type === 'component' ? demos.filter(demo => demo.uses.includes(item.name)) : item.uses.map(name => components.find(component => component.name === name));
         view.innerHTML = `
             <article class="page item ${item.live ? 'beside-stage' : 'beside-runner'}">
-                ${item.live ? '' : runner(item)}
+                ${item.live ? usePanel(item) : runner(item)}
                 <div class="item-text">
                     <p class="crumbs"><a href="${browseHash({ type: item.type })}">${TYPES[item.type]}</a> / <a href="${browseHash({ type: item.type, category: item.category })}">${escape(item.category)}</a></p>
                     <h1 tabindex="-1">${escape(item.title)}</h1>
@@ -225,6 +230,14 @@ const views = {
         return { title: 'Not found' };
     }
 };
+
+/** What to do with the component on the stage, and the helper controls for it. */
+const usePanel = ({ use }) => `
+    <section class="use" id="use" aria-label="Try it">
+        <h2>${escape(use.title)}</h2>
+        <p>${escape(use.task)}</p>
+        <div class="helpers" id="helpers"></div>
+    </section>`;
 
 const links = entries => `<ul class="links">${entries.map(entry => `<li><a href="${hrefOf(entry)}">${escape(entry.title)}</a></li>`).join('')}</ul>`;
 const preview = item => `previews/${item.id}.jpg`;
@@ -409,6 +422,9 @@ function render() {
     document.title = title ? `${title} – Spatial UI 3D` : 'Spatial UI 3D – interface components for three.js';
     document.body.dataset.view = next.view;
     document.documentElement.style.setProperty('--aura', current?.aura ?? '#b9c6ff');
+    const panel = $('.stage-bar, .use');
+    panelSize.disconnect();
+    if (panel) panelSize.observe(panel);
     onStage(item);
     if (document.activeElement !== input) input.value = next.params.q ?? '';
     suggestions.hidden = true;

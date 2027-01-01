@@ -41,6 +41,7 @@ export class SpatialScrubber3D extends BaseControl3D {
 
         // State
         this.handlePosition = 0; // [0, 1] along curve
+        this.usesDrag = true;
         this.isDragging = false;
         this.lastPosition = 0;
         this.velocity = 0;
@@ -56,7 +57,6 @@ export class SpatialScrubber3D extends BaseControl3D {
         // Raycasting
         this.raycaster = new THREE.Raycaster();
         this.mouse = new THREE.Vector2();
-        this.dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
         // Now create all 3D components (trackCurve is initialized)
         this.create();
@@ -257,54 +257,24 @@ export class SpatialScrubber3D extends BaseControl3D {
     }
 
     /**
-     * Handle mouse down - start dragging
+     * Handle mouse down - start dragging from anywhere on the track
      */
     onMouseDown(event) {
-        if (!this.isEnabled) return;
+        if (!this.isEnabled || this.isDragging || !event.target?.closest('canvas')) return;
+        if (!this.checkIntersection(this.camera, event)) return;
 
-        const canvas = event.target?.closest('canvas');
-        if (!canvas) return;
-
-        // Get mouse position
-        const rect = canvas.getBoundingClientRect();
-        this.mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-        this.mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-
-        // Raycast to check if handle was clicked
-        this.raycaster.setFromCamera(this.mouse, this.camera);
-        const intersects = this.raycaster.intersectObject(this.handle);
-
-        if (intersects.length > 0) {
-            this.isDragging = true;
-            this.lastTime = Date.now();
-            document.body.style.cursor = 'grabbing';
-        }
+        this.isDragging = true;
+        this.lastTime = Date.now();
+        document.body.style.cursor = 'grabbing';
+        this.dragTo(this.positionOnCurve(this.trackCurve, event));
     }
 
     /**
      * Handle mouse move - update handle position
      */
     onMouseMove(event) {
-        if (!this.isDragging) return;
-
-        const canvas = event.target?.closest('canvas');
-        if (!canvas) return;
-
-        // Get mouse position
-        const rect = canvas.getBoundingClientRect();
-        this.mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-        this.mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-
-        // Raycast to get world position
-        this.raycaster.setFromCamera(this.mouse, this.camera);
-
-        // Intersect with a plane at the track's height
-        const worldPoint = new THREE.Vector3();
-        this.raycaster.ray.intersectPlane(this.dragPlane, worldPoint);
-
-        if (worldPoint) {
-            this.updateDrag(worldPoint);
-        }
+        if (!this.isDragging || !event.target?.closest?.('canvas')) return;
+        this.dragTo(this.positionOnCurve(this.trackCurve, event));
     }
 
     /**
@@ -322,9 +292,13 @@ export class SpatialScrubber3D extends BaseControl3D {
      * Update handle position during drag
      */
     updateDrag(worldPoint) {
-        // Find closest point on curve
-        const closestT = this.findClosestPointOnCurve(worldPoint);
+        this.dragTo(this.findClosestPointOnCurve(worldPoint));
+    }
 
+    /**
+     * Move the handle to a position [0, 1], or to the keyframe next to it
+     */
+    dragTo(closestT) {
         // Check for magnetic snap to keyframes
         let snappedT = closestT;
         for (const keyframe of this.keyframes) {

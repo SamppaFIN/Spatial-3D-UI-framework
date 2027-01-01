@@ -263,6 +263,7 @@
         }
     }
     </script>
+    <link rel="stylesheet" href="../styles/mobile-panel.css">
 </head>
 
 <body>
@@ -356,6 +357,7 @@
     <script type="module">
         import * as THREE from 'three';
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { Sphericon3D as LibrarySphericon3D } from '../../src/controls/Sphericon3D.js';
 
         // Inline classes for demo
         class BaseControl3D {
@@ -440,77 +442,7 @@
             }
 
             createSphericonGeometry() {
-                const radius = this.radius;
-                const height = this.height;
-                const segments = this.segments;
-
-                const vertices = [];
-                const indices = [];
-                const normals = [];
-                const uvs = [];
-
-                const halfHeight = height / 2;
-
-                // Create a bicone and apply the 90-degree rotation cut
-                // Top and bottom apex points
-                const topApex = new THREE.Vector3(0, halfHeight, 0);
-                const bottomApex = new THREE.Vector3(0, -halfHeight, 0);
-
-                // Create vertices around the base circle with rotation
-                for (let i = 0; i <= segments; i++) {
-                    const theta = (i / segments) * Math.PI * 2;
-
-                    // Apply 90-degree rotation for second half
-                    const isFirstHalf = (theta < Math.PI);
-                    const rotationOffset = isFirstHalf ? 0 : Math.PI / 2;
-
-                    const x = radius * Math.cos(theta + rotationOffset);
-                    const z = radius * Math.sin(theta + rotationOffset);
-                    const basePoint = new THREE.Vector3(x, 0, z);
-
-                    const baseIdx = vertices.length / 3;
-
-                    // Top cone segment
-                    vertices.push(topApex.x, topApex.y, topApex.z);
-                    vertices.push(basePoint.x, basePoint.y, basePoint.z);
-
-                    // Bottom cone segment
-                    vertices.push(bottomApex.x, bottomApex.y, bottomApex.z);
-                    vertices.push(basePoint.x, basePoint.y, basePoint.z);
-
-                    // Calculate normals
-                    const tangent = new THREE.Vector3(-Math.sin(theta + rotationOffset), 0, Math.cos(theta + rotationOffset));
-                    const edgeTop = new THREE.Vector3().subVectors(basePoint, topApex);
-                    const normalTop = new THREE.Vector3().crossVectors(tangent, edgeTop).normalize();
-
-                    const edgeBottom = new THREE.Vector3().subVectors(basePoint, bottomApex);
-                    const normalBottom = new THREE.Vector3().crossVectors(edgeBottom, tangent).normalize();
-
-                    for (let j = 0; j < 2; j++) normals.push(normalTop.x, normalTop.y, normalTop.z);
-                    for (let j = 0; j < 2; j++) normals.push(normalBottom.x, normalBottom.y, normalBottom.z);
-
-                    const u = i / segments;
-                    uvs.push(u, 1, u, 0.5, u, 0, u, 0.5);
-                }
-
-                // Create triangles
-                for (let i = 0; i < segments; i++) {
-                    const base = i * 4;
-                    // Top cone
-                    indices.push(base, base + 1, base + 5, base, base + 5, base + 4);
-                    // Bottom cone
-                    indices.push(base + 2, base + 3, base + 7, base + 2, base + 7, base + 6);
-                }
-
-                const geometry = new THREE.BufferGeometry();
-                geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-                geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-                geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-                geometry.setIndex(indices);
-                geometry.computeVertexNormals();
-                geometry.center();
-
-                return geometry;
+                return LibrarySphericon3D.prototype.createSphericonGeometry.call(this);
             }
 
             createMaterial() {

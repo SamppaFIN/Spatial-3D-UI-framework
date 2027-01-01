@@ -233,6 +233,7 @@
         }
     }
     </script>
+    <link rel="stylesheet" href="../styles/mobile-panel.css">
 </head>
 
 <body>
@@ -314,6 +315,7 @@
     <script type="module">
         import * as THREE from 'three';
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { Oloid3D as LibraryOloid3D } from '../../src/controls/Oloid3D.js';
 
         // Inline Oloid3D classes for demo
         class BaseControl3D {
@@ -392,62 +394,7 @@
             }
 
             createOloidGeometry() {
-                const radius = this.radius;
-                const segments = this.segments;
-                const vertices = [];
-                const indices = [];
-                const normals = [];
-                const uvs = [];
-
-                const circle1Vertices = [];
-                const circle2Vertices = [];
-
-                for (let i = 0; i <= segments; i++) {
-                    const theta = (i / segments) * Math.PI * 2;
-                    const x1 = radius + radius * Math.cos(theta);
-                    const y1 = radius * Math.sin(theta);
-                    const z1 = 0;
-                    circle1Vertices.push(new THREE.Vector3(x1, y1, z1));
-
-                    const x2 = 0;
-                    const y2 = radius + radius * Math.cos(theta);
-                    const z2 = radius * Math.sin(theta);
-                    circle2Vertices.push(new THREE.Vector3(x2, y2, z2));
-                }
-
-                for (let i = 0; i < segments; i++) {
-                    const v1 = circle1Vertices[i];
-                    const v2 = circle1Vertices[i + 1];
-                    const v3 = circle2Vertices[i];
-                    const v4 = circle2Vertices[i + 1];
-
-                    const baseIndex = vertices.length / 3;
-                    vertices.push(v1.x, v1.y, v1.z, v2.x, v2.y, v2.z, v3.x, v3.y, v3.z, v4.x, v4.y, v4.z);
-                    indices.push(baseIndex, baseIndex + 1, baseIndex + 2, baseIndex + 1, baseIndex + 3, baseIndex + 2);
-
-                    const normal1 = new THREE.Vector3();
-                    const edge1_1 = new THREE.Vector3().subVectors(v2, v1);
-                    const edge2_1 = new THREE.Vector3().subVectors(v3, v1);
-                    normal1.crossVectors(edge1_1, edge2_1).normalize();
-
-                    for (let j = 0; j < 4; j++) {
-                        normals.push(normal1.x, normal1.y, normal1.z);
-                    }
-
-                    const u1 = i / segments;
-                    const u2 = (i + 1) / segments;
-                    uvs.push(u1, 0, u2, 0, u1, 1, u2, 1);
-                }
-
-                const geometry = new THREE.BufferGeometry();
-                geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-                geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-                geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-                geometry.setIndex(indices);
-                geometry.computeVertexNormals();
-                geometry.center();
-
-                return geometry;
+                return LibraryOloid3D.prototype.createOloidGeometry.call(this);
             }
 
             createMaterial() {

@@ -63,6 +63,7 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 20px;
             padding: 20px 30px;
+            box-sizing: border-box;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -132,6 +133,21 @@
 
         .btn-secondary:hover {
             background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* On a phone the buttons go below the text */
+        @media (max-width: 768px) {
+            #wizard-ui {
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                gap: 12px;
+                padding: 16px;
+            }
+
+            #wizard-text {
+                flex: 1 1 60%;
+                margin: 0;
+            }
         }
     </style>
     <script type="importmap">

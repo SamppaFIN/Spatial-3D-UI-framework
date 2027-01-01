@@ -8,54 +8,102 @@ export const scenes = {
         build({ scene, camera, renderer, Button3D }) {
             const button = new Button3D(scene, camera, [0, 0, 0], {
                 renderer,
-                label: 'Press me',
+                label: 'Order coffee',
                 showMeshLabel: true,
                 width: 3.2,
                 height: 1.1,
-                onClick: () => button.set('label', 'Thank you')
+                onClick: () => {
+                    button.set('label', 'Brewing…');
+                    button.setLoading(true);
+                    setTimeout(() => {
+                        button.setLoading(false);
+                        button.set('label', 'Coffee is ready');
+                    }, 2000);
+                }
             });
             return button;
         }
     },
     Slider3D: {
-        size: [6.4, 2.6],
-        build({ scene, camera, renderer, Slider3D }) {
-            const slider = new Slider3D(scene, camera, [0, 0, 0], {
+        size: [6.2, 4.4],
+        build({ THREE, scene, camera, renderer, Slider3D }) {
+            // A radiator that glows as it warms up
+            const metal = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.5 });
+            for (let i = -3; i <= 3; i++) {
+                const fin = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 1.5), metal);
+                fin.position.set(i * 0.66, 0.9, 0);
+                scene.add(fin);
+            }
+
+            const slider = new Slider3D(scene, camera, [0, -1.3, 0], {
                 renderer,
                 width: 5,
-                min: 0,
-                max: 100,
-                value: 60,
+                min: 15,
+                max: 25,
+                step: 0.5,
+                value: 21,
                 fillColor: 0x4a5de0,
                 trackMaterialType: 'standard',
-                onChange: (slider, value) => console.log(value)
+                onChange: (slider, temperature) => heat(temperature)
             });
+
+            const cold = new THREE.Color(0xf4f1ea);
+            const hot = new THREE.Color(0xff5a2c);
+            const heat = temperature => metal.color.lerpColors(cold, hot, (temperature - 15) / 10);
+            heat(21);
             return slider;
         }
     },
     Toggle3D: {
-        size: [3.6, 2],
-        build({ scene, camera, renderer, Toggle3D }) {
-            const toggle = new Toggle3D(scene, camera, [0, 0, 0], {
+        size: [4.4, 4.6],
+        build({ THREE, scene, camera, renderer, Toggle3D }) {
+            // A lamp: shade, bulb and its light
+            const shade = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.5, 1.1, 1, 48, 1, true),
+                new THREE.MeshStandardMaterial({ color: 0xe9784f, side: THREE.DoubleSide, roughness: 0.7 })
+            );
+            const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.36, 32, 32), new THREE.MeshStandardMaterial({ emissive: 0xffd27a }));
+            const light = new THREE.PointLight(0xffd27a, 0, 8);
+            shade.position.y = 1.3;
+            bulb.position.y = light.position.y = 0.85;
+            scene.add(shade, bulb, light);
+
+            const toggle = new Toggle3D(scene, camera, [0, -1.1, 0], {
                 renderer,
                 isOn: true,
                 onColor: 0x1f9d94,
                 offColor: 0x6b6472,
-                onClick: toggle => console.log(toggle.isOn)
+                onClick: toggle => shine(toggle.isOn)
             });
+
+            const shine = isOn => {
+                bulb.material.emissiveIntensity = isOn ? 1 : 0;
+                light.intensity = isOn ? 30 : 0;
+            };
+            shine(true);
             return toggle;
         }
     },
     TextInput3D: {
-        size: [4.4, 1.8],
-        build({ scene, camera, renderer, TextInput3D }) {
+        size: [4.6, 3],
+        build({ scene, camera, renderer, Text, TextInput3D }) {
+            // A name badge: a fixed line of text, and the field to fill in
+            const title = new Text();
+            title.text = 'Hello, my name is';
+            title.fontSize = 0.34;
+            title.color = 0x17121f;
+            title.anchorX = 'center';
+            title.position.set(0, 1.1, 0);
+            title.sync();
+            scene.add(title);
+
             const input = new TextInput3D(scene, camera, [0, 0, 0], {
                 renderer,
-                width: 3.6,
-                height: 0.8,
-                placeholder: 'Click and type',
-                maxLength: 24,
-                onSubmit: (input, value) => console.log(value)
+                width: 3.8,
+                height: 1,
+                placeholder: 'Tap and type',
+                maxLength: 16,
+                onSubmit: (input, name) => console.log(name)
             });
             return input;
         }
@@ -63,19 +111,26 @@ export const scenes = {
     RadialMenu3D: {
         size: [5.2, 4.8],
         from: [0, -0.35, 1],
-        build({ scene, camera, renderer, RadialMenu3D }) {
+        build({ THREE, scene, camera, renderer, RadialMenu3D }) {
+            // The paint in the middle shows what was picked
+            const paint = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 32), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 }));
+            scene.add(paint);
+
             const menu = new RadialMenu3D(scene, camera, [0, 0, 0], {
                 renderer,
                 radius: 2,
                 innerRadius: 0.8,
-                sectorColor: 0x2b2137,
                 items: [
-                    { label: 'Draw', color: 0xff6b8a, action: () => console.log('Draw') },
-                    { label: 'Erase', color: 0xffb347, action: () => console.log('Erase') },
-                    { label: 'Move', color: 0x4ecdc4, action: () => console.log('Move') },
-                    { label: 'Colour', color: 0x6b8cff, action: () => console.log('Colour') },
-                    { label: 'Undo', color: 0xb58cff, action: () => console.log('Undo') }
-                ]
+                    { label: 'Red', color: 0xe5484d },
+                    { label: 'Orange', color: 0xf08c2e },
+                    { label: 'Green', color: 0x2f9e5b },
+                    { label: 'Blue', color: 0x3d6fe0 },
+                    { label: 'Violet', color: 0x8b5cf6 }
+                ],
+                onSelect: item => {
+                    paint.material.color.set(item.color);
+                    menu.set('picked', item.label);
+                }
             });
             return menu;
         }
@@ -139,31 +194,40 @@ export const scenes = {
                 radius: 2,
                 detail: 3,
                 noiseStrength: 0.4,
-                onVolumeChange: volume => console.log('volume', volume),
-                onTimeChange: time => console.log('time', time)
+                onVolumeChange: volume => sculpture.set('volume', volume), // Drag down to squeeze
+                onTimeChange: time => sculpture.set('time', time) // Drag sideways to twist
             });
             return sculpture;
         }
     },
     GestureLoom3D: {
-        size: [7, 5],
-        build({ scene, camera, renderer, GestureLoom3D }) {
+        size: [6.4, 5.4],
+        build({ scene, camera, renderer, Text, GestureLoom3D }) {
             const loom = new GestureLoom3D(scene, camera, [0, 0, 0], {
                 renderer,
                 nodeColor: 0x12a37f,
                 lineColor: 0x17121f,
-                nodeSize: 0.28
+                nodeSize: 0.36
             });
-            const nodes = [[-2.6, 1, 0], [-0.9, -1.2, 0.4], [0.6, 1.3, -0.3], [2.4, -0.4, 0.2], [0.9, -0.2, 0.8]]
-                .map(position => loom.addNode(position));
-            loom.createConnection(nodes[0], nodes[1]);
-            loom.createConnection(nodes[1], nodes[2]);
+            // What happens on the left, what it starts on the right
+            const names = [['Motion', -1.9, 1.5], ['Door', -1.9, 0], ['Cold', -1.9, -1.5], ['Lamp', 1.9, 1.5], ['Alarm', 1.9, 0], ['Heater', 1.9, -1.5]];
+            for (const [name, x, y] of names) {
+                loom.addNode([x, y, 0], { name });
+                const label = new Text();
+                label.text = name;
+                label.fontSize = 0.34;
+                label.color = 0x17121f;
+                label.anchorX = 'center';
+                label.position.set(x, y - 0.5, 0);
+                label.sync();
+                scene.add(label);
+            }
             return loom;
         }
     },
     IKManipulator3D: {
-        size: [5, 4.8],
-        center: [0.7, 1.5, 0],
+        size: [6.6, 5.2],
+        center: [0.5, 1.6, 0],
         build({ THREE, scene, camera, renderer, IKManipulator3D }) {
             // Shoulder, elbow, wrist and hand: each bone is a joint with a limb up to the next one
             const limb = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.5 });
@@ -182,6 +246,14 @@ export const scenes = {
             bones[2].rotation.z = -0.6;
             bones[0].updateMatrixWorld(true);
 
+            // Three things to reach for
+            const things = { Apple: [0xd9484a, 2.5, 1.2], Lemon: [0xf2c230, 0.2, 3.5], Plum: [0x7a4fc0, -1.6, 2.6] };
+            for (const [color, x, y] of Object.values(things)) {
+                const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.3, 32, 32), new THREE.MeshStandardMaterial({ color, roughness: 0.5 }));
+                fruit.position.set(x, y, 0);
+                scene.add(fruit);
+            }
+
             const arm = new IKManipulator3D(scene, camera, [0, 0, 0], {
                 renderer,
                 bones,
@@ -189,45 +261,51 @@ export const scenes = {
                 solver: 'CCD',
                 handleRadius: 0.36
             });
+            arm.things = things;
             return arm;
         }
     },
     EchoInteraction3D: {
-        size: [14, 8],
+        size: [13, 10],
         from: [0, 0.3, 1],
         build({ THREE, scene, camera, EchoInteraction3D }) {
             const echo = new EchoInteraction3D(scene, camera, {
-                pulseSpeed: 3,
+                pulseSpeed: 6,
                 maxRadius: 9,
                 glowColor: new THREE.Color(0x00ffff)
             });
-            const shapes = [new THREE.BoxGeometry(1.4, 1.4, 1.4), new THREE.SphereGeometry(0.9, 32, 32), new THREE.ConeGeometry(0.9, 1.8, 32), new THREE.TorusGeometry(0.8, 0.3, 16, 48), new THREE.OctahedronGeometry(1.1)];
-            shapes.forEach((shape, i) => {
-                const mesh = new THREE.Mesh(shape, new THREE.MeshStandardMaterial({ color: 0x5b7bb5 }));
-                mesh.position.set((i - 2) * 2.7, Math.sin(i * 2) * 1.2, -i % 2);
+            echo.found = new Set();
+
+            const shapes = {
+                Ring: [new THREE.TorusGeometry(0.8, 0.3, 16, 48), -4.6, 2],
+                Box: [new THREE.BoxGeometry(1.4, 1.4, 1.4), -2.4, -2],
+                Cone: [new THREE.ConeGeometry(0.9, 1.8, 32), 0.3, 2.6],
+                Ball: [new THREE.SphereGeometry(0.9, 32, 32), 2.5, -1.6],
+                Gem: [new THREE.OctahedronGeometry(1.1), 4.8, 1.8]
+            };
+            for (const [name, [shape, x, y]] of Object.entries(shapes)) {
+                const mesh = new THREE.Mesh(shape, new THREE.MeshStandardMaterial({ color: 0x3b527e }));
+                mesh.position.set(x, y, 0);
                 scene.add(mesh);
-                echo.registerObject(mesh, { name: `Object ${i + 1}` });
-            });
-            echo.triggerPulse(new THREE.Vector3(0, 0, 0));
+                echo.registerObject(mesh, { onReveal: () => echo.found.add(name) });
+            }
             return echo;
-        },
-        update(echo) { // Keeps the stage alive between clicks
-            echo.update();
-            if (!echo.isPulsing) echo.triggerPulse(echo.pulseCenter.clone());
         }
     },
     HapticHorizon3D: {
-        size: [12, 6],
+        size: [12, 9],
         build({ scene, camera, renderer, HapticHorizon3D }) {
             const horizon = new HapticHorizon3D(scene, camera, [0, 0, 0], {
                 renderer,
                 lineLength: 11,
                 segments: 150,
-                baseThickness: 0.05,
+                baseThickness: 0.08,
                 maxThickness: 0.5,
-                activationDistance: 5,
-                audioEnabled: false
+                activationDistance: 4,
+                minFrequency: 220,
+                maxFrequency: 880
             });
+            // Call horizon.updateCursorPosition(point) as the pointer moves
             return horizon;
         }
     },
@@ -242,23 +320,23 @@ export const scenes = {
                 height: 3.6,
                 htmlContent: '<p style="font-size: 26px">You have changes that are not saved yet.</p>',
                 backdropOpacity: 0.01,
-                onClose: () => setTimeout(() => modal.open(), 1500)
+                onClose: () => modal.set('answer', 'Closed without an answer')
             });
             modal.open();
             return modal;
         }
     },
     Accordion3D: {
-        size: [6.4, 5.6],
+        size: [6.4, 6.4],
         build({ scene, camera, renderer, Accordion3D }) {
-            const accordion = new Accordion3D(scene, camera, [0, 1.4, 0], {
+            const accordion = new Accordion3D(scene, camera, [0, 2.2, 0], {
                 renderer,
                 width: 5,
                 items: [
-                    { title: 'What is it?', content: 'A list of sections that **fold** open.' },
-                    { title: 'How do I open one?', content: 'Click its title.' },
-                    { title: 'Can several be open?', content: 'Yes.' }
-                ],
+                    ['How do I return it?', 'In its box, within **30 days**.'],
+                    ['When do I get my money?', 'Within a week of the return.'],
+                    ['Who pays the postage?', 'We do.']
+                ].map(([title, content]) => ({ title, content, contentHeight: 0.7, contentFontSize: '26px' })),
                 headerColor: 0x3b3f63
             });
             return accordion;
@@ -271,8 +349,8 @@ export const scenes = {
                 renderer,
                 width: 2.4,
                 height: 3.4,
-                title: 'Physics',
-                description: 'Move the pointer',
+                title: 'Night owl',
+                description: 'No. 7 of 50',
                 color: 0x5b2a86,
                 influenceRadius: 4
             });
@@ -308,7 +386,7 @@ export const scenes = {
                 renderer,
                 theme: 'cosmic',
                 portalRadius: 2,
-                onTraverse: () => console.log('Welcome to the other side')
+                onTraverse: () => portal.set('trips', (portal.get('trips') ?? 0) + 1)
             });
             return portal;
         }
@@ -325,6 +403,50 @@ export const scenes = {
             return liquid;
         }
     },
+    LiquidContainer: {
+        size: [5.6, 4.2],
+        build({ THREE, scene, camera, renderer, LiquidContainer }) {
+            const liquid = new LiquidContainer(6, 6, renderer);
+            scene.add(liquid);
+
+            const mercury = new THREE.MeshBasicMaterial({ color: 0x1b6f93 });
+            const drops = [0.8, 0.6].map(radius => new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 48), mercury));
+            drops.forEach(drop => liquid.addContent(drop));
+            liquid.drops = drops;
+            // Sees exactly the 6 × 6 area of the container
+            liquid.flatCamera = new THREE.OrthographicCamera(-3, 3, 3, -3, 0.1, 20);
+            liquid.flatCamera.position.z = 5;
+
+            drops[0].position.x = -1;
+            drops[1].position.x = 1;
+            return liquid; // Every frame: liquid.update(liquid.flatCamera)
+        },
+        update(liquid) {
+            liquid.update(liquid.flatCamera);
+        }
+    },
+    PortalWindow: {
+        size: [5, 5],
+        build({ THREE, scene, camera, renderer, PortalWindow }) { // The renderer needs { stencil: true }
+            const portal = new PortalWindow(3, 3.6);
+            portal.addBorder(0.16, 0x4c5bd4);
+            scene.add(portal);
+
+            // The room behind the window: three columns, one behind the other
+            const room = new THREE.Group();
+            const wall = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), new THREE.MeshStandardMaterial({ color: 0xfbe3c4 }));
+            wall.position.z = -6;
+            room.add(wall);
+            [[-1, -1.2, 0xe5484d], [0.4, -2.8, 0xf2c230], [1.8, -4.6, 0x2f9e5b]].forEach(([x, z, color]) => {
+                const column = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 6, 32), new THREE.MeshStandardMaterial({ color, roughness: 0.6 }));
+                column.position.set(x, 0, z);
+                room.add(column);
+            });
+            portal.addContent(room);
+            return portal;
+        },
+        update() {}
+    },
 
     TextDisplay3D: {
         size: [5, 4],
@@ -333,7 +455,7 @@ export const scenes = {
                 renderer,
                 width: 4,
                 height: 3,
-                content: '# Hello\n\nThis is **spatial text**.\n\n- Markdown\n- Lists\n- `code`'
+                content: '# Bronze bell\n\nCast in **1692** for the harbour church.\n\n- Weight 410 kg\n- Tone: A'
             });
             return display;
         }
@@ -350,8 +472,8 @@ export const scenes = {
 
             const card = new VolumetricCard3D(scene, camera, [0, 0, 0], {
                 renderer,
-                title: 'Robot',
-                description: 'Point at the card',
+                title: 'Toy robot',
+                description: 'Tap the card to lift it out',
                 baseColor: 0x3a2c3f,
                 modelObject: robot,
                 popHeight: 1,
@@ -398,16 +520,20 @@ export const scenes = {
     Chart3D: {
         size: [6.4, 4.8],
         build({ scene, camera, renderer, Chart3D }) {
+            const visitors = values => ({
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
+                datasets: [{ label: 'Visitors', data: values, backgroundColor: '#6bb6ff' }]
+            });
+            const years = { 2025: visitors([42, 59, 51, 78, 90]), 2026: visitors([64, 71, 96, 88, 73]) };
+
             const chart = new Chart3D(scene, camera, [0, 0, 0], {
                 renderer,
                 width: 5.4,
                 height: 3.8,
                 chartType: 'bar',
-                data: {
-                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
-                    datasets: [{ label: 'Visitors', data: [42, 59, 51, 78, 90], backgroundColor: '#6bb6ff' }]
-                }
+                data: years[2026]
             });
+            chart.years = years; // Later: chart.updateChart(years[2025], 'line')
             return chart;
         }
     },
@@ -456,10 +582,10 @@ export const scenes = {
         build({ THREE, scene, camera, renderer, DataVolume3D }) {
             const volume = new DataVolume3D(scene, camera, [0, 0, 0], {
                 renderer,
-                resolution: 32,
+                resolution: 20,
                 dimensions: new THREE.Vector3(10, 10, 10),
                 threshold: 0.2,
-                pointSize: 5,
+                pointSize: 3,
                 colorLow: 0x3355ff,
                 colorHigh: 0xff66aa
             });
@@ -479,6 +605,38 @@ export const scenes = {
             return flow;
         }
     },
+    AIChatBot3D: {
+        size: [3.4, 3.2],
+        build({ scene, camera, renderer, AIChatBot3D }) {
+            const bot = new AIChatBot3D(scene, camera, [0, 0, 0], {
+                renderer,
+                // apiKey: '…',  With a key, bot.sendMessage(question) asks a language model
+                initialMessages: [{ role: 'assistant', content: 'Hello! What would you like to know?' }]
+            });
+            return bot;
+        }
+    },
+    SemanticGhost: {
+        size: [6.4, 5.6],
+        build({ THREE, scene, camera, renderer, SemanticGhost }) {
+            const ghost = new SemanticGhost(camera, scene, renderer);
+            ghost.scale.setScalar(1.7);
+            scene.add(ghost);
+
+            ghost.exhibits = [
+                ['Cube', new THREE.BoxGeometry(1, 1, 1), 0xe5484d, 'Six equal faces.'],
+                ['Ball', new THREE.SphereGeometry(0.6, 32, 32), 0x3d6fe0, 'The same from every side.'],
+                ['Cone', new THREE.ConeGeometry(0.6, 1.2, 32), 0xf2c230, 'One edge, one tip.']
+            ].map(([name, shape, color, text], i) => {
+                const mesh = new THREE.Mesh(shape, new THREE.MeshStandardMaterial({ color, roughness: 0.5 }));
+                mesh.position.set(i * 1.6 - 2, -1.2, 0);
+                scene.add(mesh);
+                return { name, mesh, text }; // Later: ghost.guideTo(mesh, text)
+            });
+            return ghost;
+        },
+        update: (ghost, time, delta) => ghost.update(delta, time)
+    },
 
     Oloid3D: {
         size: [4.4, 3.8],
@@ -495,9 +653,23 @@ export const scenes = {
         }
     },
     ReuleauxTriangle3D: {
-        size: [2.6, 2.4],
-        build({ scene, camera, renderer, ReuleauxTriangle3D }) {
-            const triangle = new ReuleauxTriangle3D(scene, camera, [0, 0, 0], { renderer, color: 0xe2547c, thickness: 0.4 });
+        size: [3, 3],
+        build({ THREE, scene, camera, renderer, ReuleauxTriangle3D }) {
+            const triangle = new ReuleauxTriangle3D(scene, camera, [0, 0, 0], {
+                renderer,
+                color: 0xe2547c,
+                radius: 2,
+                thickness: 0.3,
+                autoRotate: false
+            });
+
+            // A square hole, exactly as wide as the triangle
+            const half = 2.085 / 2;
+            const hole = new THREE.LineLoop(
+                new THREE.BufferGeometry().setFromPoints([[-half, -half], [half, -half], [half, half], [-half, half]].map(([x, y]) => new THREE.Vector3(x, y, 0.2))),
+                new THREE.LineBasicMaterial({ color: 0x17121f })
+            );
+            scene.add(hole);
             return triangle;
         }
     },
@@ -509,9 +681,18 @@ export const scenes = {
         }
     },
     MeissnerBody3D: {
-        size: [3.2, 3],
-        build({ scene, camera, renderer, MeissnerBody3D }) {
-            const body = new MeissnerBody3D(scene, camera, [0, 0, 0], { renderer, color: 0xd0549b });
+        size: [4.4, 3.6],
+        from: [0, 0.18, 1],
+        build({ THREE, scene, camera, renderer, MeissnerBody3D }) {
+            const body = new MeissnerBody3D(scene, camera, [0, 0, 0], { renderer, color: 0xd0549b, autoRotate: false });
+
+            // A floor and a board: the body fits between them whichever way it lies
+            const wood = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.7 });
+            for (const y of [-1.09, 1.09]) {
+                const board = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.12, 2), wood);
+                board.position.y = y;
+                scene.add(board);
+            }
             return body;
         }
     }

@@ -276,3 +276,56 @@ describe('BaseControl3D enable/disable', () => {
         expect(ctrl.isEnabled).toBe(true);
     });
 });
+
+// ─── Clicks ────────────────────────────────────────────────
+describe('BaseControl3D clicks', () => {
+    let control, clicks, doubles;
+
+    function click() {
+        control.onMouseClick({});
+    }
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.setSystemTime(1_000_000);
+        control = makeControl();
+        clicks = vi.spyOn(control, 'handleClick').mockImplementation(() => {});
+        doubles = vi.spyOn(control, 'handleDoubleClick').mockImplementation(() => {});
+        vi.spyOn(control, 'checkIntersection').mockReturnValue({});
+    });
+
+    afterEach(() => {
+        control.dispose();
+        vi.useRealTimers();
+    });
+
+    it('answers a click at once', () => {
+        click();
+        expect(clicks).toHaveBeenCalledTimes(1);
+    });
+
+    it('takes a second click within 300 ms as a double click', () => {
+        click();
+        vi.advanceTimersByTime(200);
+        click();
+        expect(clicks).toHaveBeenCalledTimes(1);
+        expect(doubles).toHaveBeenCalledTimes(1);
+    });
+
+    it('takes a later click as a new one', () => {
+        click();
+        vi.advanceTimersByTime(400);
+        click();
+        expect(clicks).toHaveBeenCalledTimes(2);
+        expect(doubles).not.toHaveBeenCalled();
+    });
+
+    it('counts every click when double clicks are off', () => {
+        control.doubleClickDelay = 0;
+        click();
+        click();
+        click();
+        expect(clicks).toHaveBeenCalledTimes(3);
+        expect(doubles).not.toHaveBeenCalled();
+    });
+});

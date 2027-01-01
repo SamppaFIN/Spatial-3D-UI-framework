@@ -138,6 +138,7 @@ Every interactive component inherits from `BaseControl3D`. It provides:
 | **HTML Overlays** | Tooltip and label system anchored to 3D objects |
 | **Camera Focus** | `focusCamera()` smoothly flies camera to the control |
 | **Edit Mode** | `setEditMode(true)` adds TransformControls for positioning |
+| **Dragging** | `this.usesDrag = true` keeps the camera and the page still while the control is pressed |
 | **2D Overlay** | `open2DOverlay()` shows detailed HTML panel for editing properties |
 | **Serialization** | `toJSON()` / `fromJSON()` for saving/loading state |
 | **AI Labels** | `updateLabelWithAI()` generates labels via OpenAI API |
@@ -177,6 +178,7 @@ Creates a complete Three.js environment:
 - `THREE.WebGLRenderer` with antialiasing + shadows
 - `OrbitControls` with damping
 - `HTMLOverlay` system for 2D elements on top of 3D
+- Lower resolution on a device that cannot keep up
 - Ambient + directional lighting
 
 ```javascript
@@ -314,6 +316,8 @@ Every control supports 3 geometry modes via `mode` config:
 | MaterialFactory | `src/utils/MaterialFactory.js` | Creates themed materials |
 | ButtonFactory | `src/utils/ButtonFactory.js` | Generates button meshes |
 | ParticleSystem | `src/utils/ParticleSystem.js` | Particle burst effects |
+| AdaptiveResolution | `src/utils/AdaptiveResolution.js` | Draws fewer pixels on a slow device (built into `Scene3D`) |
+| fitText | `src/utils/fitText.js` | Largest font size at which a text fits its canvas |
 | AudioHaptics | `src/utils/AudioHaptics.js` | Sound/vibration feedback |
 
 ### 🌍 Environment System
@@ -670,7 +674,7 @@ npm start
 Visit `http://localhost:3002` to see the showcase.
 
 **Adding something to the site:** list the page or control in `showcase/app/catalogue.js`, give a control a live scene in
-`showcase/app/scenes.js`, and take its picture with `node scripts/capture-previews.mjs <id>`. Search, browsing and the
+`showcase/app/scenes.js` and a use case with helper controls in `showcase/app/usecases.js`, and take its picture with `node scripts/capture-previews.mjs <id>`. Search, browsing and the
 item page follow from that, and `npm test` tells you if something is missing.
 
 ### Basic Usage
@@ -752,7 +756,7 @@ All component demos include an automatic mobile controls toggle for viewports �
 
 - A floating action button (⚙️) appears in the bottom-right corner
 - Clicking it reveals/hides the properties panel with a smooth slide-up animation
-- The system uses `showcase/scripts/mobile-controls.js` and responsive CSS from `showcase/styles/responsive.css`
+- The system uses `showcase/scripts/mobile-controls.js` and the styles in `showcase/styles/mobile-panel.css`; give the panel the class `demo-controls`
 
 ## 🧪 Testing
 
@@ -777,6 +781,7 @@ The browser tests verify that:
 - every component can be created, updated and removed
 - clicks, taps and drags reach the controls
 - the mobile controls toggle works on small screens
+- every component can be used on a phone: big enough helper controls that do what they say, and drags that move the control instead of the page
 
 ## 🤝 Contributing
 

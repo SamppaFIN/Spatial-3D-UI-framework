@@ -5,6 +5,35 @@ All notable changes to the Spatial UI 3D Framework will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2027-01-01
+
+### Changed
+- A click is answered at once instead of after the 300 ms in which a double click could follow. `click` therefore also fires for the first of two clicks. `doubleClickDelay = 0` turns double clicks off.
+- `Scene3D` and `SpatialEnvironment` draw fewer pixels when the device cannot keep up (`AdaptiveResolution`), and glass draws its background at half resolution
+- While a finger or the mouse drags a `Slider3D`, `SpatialScrubber3D`, `TimeRibbon3D`, `KineticSculpture3D`, `IKManipulator3D`, `GestureLoom3D` or `MagneticCard3D`, the camera and the page stay where they are
+- `LiquidContainer` blurs in a small picture of its own: smooth edges, the right colours and much less work
+- Demo pages with a settings panel show the model first on a phone; the panel slides in from below
+
+### Added
+- Showcase: every component has a use case with helper controls (sliders with − and +, choices, switches) that work with a finger, a mouse, the keyboard and a screen reader
+- Showcase: live scenes for `LiquidContainer`, `PortalWindow`, `SemanticGhost` and `AIChatBot3D`
+- `KineticSculpture3D.setVolume()` and `setTime()`; dragging the sculpture changes its volume, dragging a `TimeRibbon3D` scrubs it
+- `SpatialScrubber3D`: pressing anywhere on the track moves the handle there
+- `Accordion3D` item option `contentFontSize`
+- Value labels in `Chart3D`
+- Browser tests for using everything on a phone
+
+### Fixed
+- Touch drags start where the finger came down, so small handles are caught
+- Turning the camera no longer clicks the control under the pointer
+- `Modal3D` ignored taps during its animation, and its title could not be read
+- `SemanticGhost.guideTo()` did not guide
+- `Oloid3D` and `Sphericon3D` are closed bodies of the right shape
+- `Chart3D` pies with a background colour given as text were black
+- Titles of `Accordion3D` and `RadialMenu3D` are large enough for a phone
+- Nine demo pages had no viewport setting, and three were wider than a phone's screen
+- The controls of the Gömböc page could not be used
+
 ## [2.2.0] - 2027-01-01
 
 ### Changed

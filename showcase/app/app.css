@@ -237,28 +237,15 @@ mark {
     position: fixed;
     inset: auto 0 calc(var(--dock) + 0.5rem);
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: end;
     gap: 1rem 2rem;
     padding-inline: var(--gap);
     pointer-events: none; /* The object can be reached between the texts */
 }
 
-.stage-bar a {
+.stage-bar :is(a, .helpers > *) {
     pointer-events: auto;
-}
-
-.stage-about strong {
-    display: block;
-    font-size: 1.5rem;
-    font-weight: 600;
-    line-height: 1.2;
-}
-
-.stage-about span {
-    display: block;
-    max-width: 24rem;
-    text-wrap: pretty;
 }
 
 .stepper {
@@ -312,8 +299,10 @@ mark {
     cursor: pointer;
 }
 
-.button:hover {
-    background: var(--tint);
+@media (hover: hover) {
+    .button:hover {
+        background: var(--tint);
+    }
 }
 
 .button.primary {
@@ -323,6 +312,197 @@ mark {
 
 .button.primary:hover {
     background: color-mix(in oklab, var(--solid) 84%, var(--aura));
+}
+
+/* ── Use case and its helper controls ── */
+
+.use {
+    width: min(26rem, 100%);
+}
+
+.use h2 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.use p {
+    margin-top: 0.25rem;
+    text-wrap: pretty;
+}
+
+.helpers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.helpers > * {
+    flex: 1 1 auto;
+}
+
+.helpers > :is(.range, .choice, .text, .use-status) {
+    flex-basis: 100%;
+}
+
+.helpers .button {
+    padding-inline: 1rem;
+    touch-action: manipulation; /* Fast taps are taps, not a zoom */
+}
+
+/* The whole bar is the slider, so a thumb cannot miss it */
+.range {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) 3rem;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.range > * {
+    grid-row: 1;
+}
+
+.range :is(label, output) {
+    z-index: 1;
+    grid-column: 2;
+    align-self: start;
+    padding: 0.25rem 1.125rem;
+    font-weight: 500;
+    pointer-events: none;
+}
+
+.range output {
+    justify-self: end;
+    font-variant-numeric: tabular-nums;
+}
+
+.range input {
+    grid-column: 2;
+    width: 100%;
+    height: 3rem;
+    margin: 0;
+    padding-inline: 1.125rem;
+    appearance: none;
+    background:
+        linear-gradient(to right, var(--solid) var(--at, 0%), var(--line) var(--at, 0%)) 50% 2.125rem / 100% 0.25rem no-repeat content-box,
+        var(--card);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.range input::-webkit-slider-thumb {
+    width: 1rem;
+    height: 1rem;
+    appearance: none;
+    background: var(--solid);
+    border-radius: 50%;
+    transform: translateY(0.75rem); /* Below the text, on the track */
+}
+
+.range input::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    background: var(--solid);
+    border: 0;
+    border-radius: 50%;
+    transform: translateY(0.75rem);
+}
+
+.nudge {
+    height: 3rem;
+    padding: 0;
+    font: inherit;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--ink);
+    background: var(--card);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+@media (hover: hover) {
+    .nudge:hover {
+        background: var(--tint);
+    }
+}
+
+.choice {
+    display: flex;
+    background: var(--card);
+    border-radius: 999px;
+}
+
+.choice .button {
+    flex: 1 1 auto;
+    padding-inline: 0.5rem;
+    background: none;
+}
+
+@media (hover: hover) {
+    .choice .button:hover {
+        background: var(--tint);
+    }
+}
+
+.choice [aria-pressed='true'],
+.choice [aria-pressed='true']:hover {
+    color: var(--on-solid);
+    background: var(--solid);
+}
+
+.switch i {
+    width: 2rem;
+    height: 1.25rem;
+    padding: 0.1875rem;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+}
+
+.switch i::before {
+    content: '';
+    display: block;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: currentColor;
+    border-radius: 50%;
+    transition: translate 0.15s;
+}
+
+.switch[aria-checked='true'] i {
+    color: var(--on-solid);
+    background: var(--solid);
+    border-color: var(--solid);
+}
+
+.switch[aria-checked='true'] i::before {
+    translate: 0.75rem;
+}
+
+.text {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+}
+
+.text input {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0 1.125rem;
+    font: inherit;
+    color: var(--ink);
+    background: var(--card);
+    border: 0;
+    border-radius: 999px;
+}
+
+.use .use-status {
+    min-height: 1.5rem;
+    margin: 0;
+    font-weight: 500;
 }
 
 /* ── Dock ── */
@@ -879,10 +1059,17 @@ th {
     margin: 0;
 }
 
-/* ── Wide: the object stands beside the text ── */
+/* ── Wide: the object stands beside the text. Also a phone on its side. ── */
 
-@media (min-width: 60rem) {
+@media (min-width: 60rem), (min-width: 40rem) and (max-height: 34rem) {
+    body[data-view='stage'] #stage {
+        top: 4rem;
+        left: calc(26rem + var(--gap)); /* Beside the panel */
+        bottom: calc(var(--dock) + 3.5rem);
+    }
+
     body[data-view='item'] #stage {
+        top: 4rem;
         right: 52%;
         bottom: var(--dock);
     }
@@ -895,6 +1082,10 @@ th {
 
     .beside-stage .item-text {
         max-width: 42rem;
+    }
+
+    .beside-stage .use + .item-text {
+        margin-top: 2rem;
     }
 
     .beside-runner {
@@ -910,9 +1101,75 @@ th {
     }
 }
 
+/* Room enough for the panel under the object */
+@media (min-width: 60rem) and (min-height: 44rem) {
+    body[data-view='item'] #stage {
+        bottom: calc(var(--dock) + var(--panel, 0px) + 1rem);
+    }
+
+    .beside-stage .use {
+        position: fixed;
+        bottom: calc(var(--dock) + 0.5rem);
+        left: 24%;
+        translate: -50%;
+    }
+
+    .beside-stage .use + .item-text {
+        margin-top: 0;
+    }
+}
+
+/* A phone on its side: the object stays on the left, the rest scrolls on the right */
+@media (min-width: 40rem) and (max-width: 59.99rem) and (max-height: 34rem) {
+    body:is([data-view='stage'], [data-view='item']) :is(#stage, #dock) {
+        right: 52%;
+        left: 0;
+    }
+
+    body:is([data-view='stage'], [data-view='item']) #dock {
+        left: 24%;
+        width: calc(48% - 2rem);
+    }
+
+    body[data-view='stage'] #stage {
+        bottom: var(--dock);
+    }
+
+    #dock kbd,
+    .stage-bar .wide-only {
+        display: none;
+    }
+
+    .stage-bar {
+        position: static;
+        grid-template-columns: auto 1fr;
+        margin-left: 48%;
+        padding-block: 5rem 1rem;
+    }
+
+    .stage-bar .use {
+        grid-column: 1 / -1;
+    }
+
+    .beside-stage {
+        padding-block: 5rem 1rem;
+    }
+}
+
 /* ── Narrow ── */
 
-@media (max-width: 59.99rem) {
+@media (max-width: 39.99rem), (max-width: 59.99rem) and (min-height: 34.01rem) {
+    body[data-view='stage'] #stage {
+        top: 3.5rem;
+        bottom: calc(var(--dock) + var(--panel, 0px) + 0.5rem);
+    }
+
+    /* What reaches past the edges fades out instead of being cut */
+    body[data-view='stage'] #stage-canvas {
+        mask-image: linear-gradient(transparent, #000 1.5rem calc(100% - 1.5rem), transparent);
+    }
+
+
     body[data-view='item'] #stage {
         position: absolute;
         inset: 5rem 0 auto;
@@ -929,6 +1186,7 @@ th {
 
     .stage-bar {
         grid-template-columns: 1fr auto;
+        gap: 0.5rem 1rem;
     }
 
     .stage-bar .stepper {
@@ -937,8 +1195,13 @@ th {
     }
 
     .stage-bar .actions {
-        grid-column: 1 / -1;
+        order: -1;
         justify-content: start;
+    }
+
+    .stage-bar .use {
+        grid-column: 1 / -1;
+        order: -2;
     }
 
     .docs {
@@ -978,11 +1241,11 @@ th {
     }
 
     .beside-stage {
-        padding-top: calc(44svh + 6rem);
+        padding-top: calc(44svh + 5.5rem);
     }
 
-    .stage-bar .button {
-        padding-inline: 1rem;
+    .beside-stage .item-text {
+        margin-top: 2rem;
     }
 
     .row {

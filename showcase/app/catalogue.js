@@ -2,6 +2,8 @@
 // Paths are relative to showcase/. `aura` is the colour the page takes while the item is on show.
 // `night: true` marks items made of light, which only show up against a dark background.
 
+import { usecases } from './usecases.js';
+
 const COMPONENTS = [
     // ── Input ──
     {
@@ -187,7 +189,7 @@ const COMPONENTS = [
         tags: 'particles wind gpgpu vector vortex simulation'
     },
     {
-        name: 'AIChatBot3D', title: 'Chat bot', category: 'Effects & AI', aura: '#f2b5e0', page: null, live: false, demo: 'component-playground',
+        name: 'AIChatBot3D', title: 'Chat bot', category: 'Effects & AI', aura: '#f2b5e0', page: null, demo: 'component-playground',
         text: 'A chat panel in space. Bring your own API key.',
         features: ['Conversation on a panel', 'Starting messages', 'Uses your own API key'],
         tags: 'assistant chat ai conversation llm'
@@ -397,8 +399,9 @@ export const items = [
         kind: item.name,
         ...item,
         src: `../src/${item.src || 'controls'}/${item.name}.js`,
-        // Components outside controls/ need a page of their own around them, so they have no live stage
-        live: item.live ?? !item.src
+        use: usecases[item.name],
+        useTitle: usecases[item.name].title,
+        live: true
     })),
     ...DEMOS.map(([id, page, title, kind, category, aura, text]) => ({
         type: 'demo', id, page, title, kind, category, aura, text,

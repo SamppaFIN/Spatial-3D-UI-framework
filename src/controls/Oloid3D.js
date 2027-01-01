@@ -79,114 +79,52 @@ export class Oloid3D extends BaseControl3D {
     }
 
     /**
-     * Creates the oloid geometry using procedural generation
-     * 
-     * Algorithm:
-     * 1. Define two circles of equal radius in perpendicular planes
-     * 2. Circle 1 in XY plane, Circle 2 in YZ plane
-     * 3. Position circles so each center is on the other's circumference
-     * 4. Generate surface connecting the two circles
-     * 
+     * The surface between two circles of the same size that stand at right angles, each through the
+     * centre of the other. Straight lines join them: from angle t of the first circle to the point of the
+     * second one where the same plane touches both.
+     *
      * @returns {THREE.BufferGeometry}
      */
     createOloidGeometry() {
-        const radius = this.radius;
-        const segments = this.segments;
-
-        const vertices = [];
-        const indices = [];
+        const { radius, segments } = this;
+        const positions = [];
         const normals = [];
         const uvs = [];
+        const indices = [];
 
-        // Circle 1: in XY plane, centered at (radius, 0, 0)
-        // Circle 2: in YZ plane, centered at (0, radius, 0)
+        const line = (t, side) => {
+            const cos = Math.cos(t);
+            return [
+                new THREE.Vector3(Math.sin(t), -0.5 - cos, 0),
+                new THREE.Vector3(0, 0.5 - cos / (1 + cos), side * Math.sqrt(Math.max(0, 1 + 2 * cos)) / (1 + cos))
+            ];
+        };
 
-        // Generate vertices for both circles
-        const circle1Vertices = [];
-        const circle2Vertices = [];
-
-        for (let i = 0; i <= segments; i++) {
-            const theta = (i / segments) * Math.PI * 2;
-
-            // Circle 1: XY plane, center at (radius, 0, 0)
-            const x1 = radius + radius * Math.cos(theta);
-            const y1 = radius * Math.sin(theta);
-            const z1 = 0;
-            circle1Vertices.push(new THREE.Vector3(x1, y1, z1));
-
-            // Circle 2: YZ plane, center at (0, radius, 0)
-            const x2 = 0;
-            const y2 = radius + radius * Math.cos(theta);
-            const z2 = radius * Math.sin(theta);
-            circle2Vertices.push(new THREE.Vector3(x2, y2, z2));
-        }
-
-        // Create the oloid surface by connecting the two circles
-        // We'll create a ruled surface between corresponding points
-        for (let i = 0; i < segments; i++) {
-            // Get four corners of the current quad
-            const v1 = circle1Vertices[i];
-            const v2 = circle1Vertices[i + 1];
-            const v3 = circle2Vertices[i];
-            const v4 = circle2Vertices[i + 1];
-
-            // Add vertices
-            const baseIndex = vertices.length / 3;
-
-            vertices.push(v1.x, v1.y, v1.z);
-            vertices.push(v2.x, v2.y, v2.z);
-            vertices.push(v3.x, v3.y, v3.z);
-            vertices.push(v4.x, v4.y, v4.z);
-
-            // Create two triangles for this quad
-            // Triangle 1: v1, v2, v3
-            indices.push(baseIndex, baseIndex + 1, baseIndex + 2);
-            // Triangle 2: v2, v4, v3
-            indices.push(baseIndex + 1, baseIndex + 3, baseIndex + 2);
-
-            // Calculate normals for smooth shading
-            const normal1 = new THREE.Vector3();
-            const normal2 = new THREE.Vector3();
-
-            // Triangle 1 normal
-            const edge1_1 = new THREE.Vector3().subVectors(v2, v1);
-            const edge2_1 = new THREE.Vector3().subVectors(v3, v1);
-            normal1.crossVectors(edge1_1, edge2_1).normalize();
-
-            // Triangle 2 normal
-            const edge1_2 = new THREE.Vector3().subVectors(v4, v2);
-            const edge2_2 = new THREE.Vector3().subVectors(v3, v2);
-            normal2.crossVectors(edge1_2, edge2_2).normalize();
-
-            // Average normal for smooth appearance
-            const avgNormal = new THREE.Vector3()
-                .addVectors(normal1, normal2)
-                .normalize();
-
-            // Add normals for all 4 vertices
-            for (let j = 0; j < 4; j++) {
-                normals.push(avgNormal.x, avgNormal.y, avgNormal.z);
+        for (const side of [1, -1]) {
+            const first = positions.length / 3;
+            for (let i = 0; i <= segments; i++) {
+                // Denser towards the ends, where the surface bends the most
+                const t = Math.PI * 2 / 3 * Math.sin((i / segments - 0.5) * Math.PI);
+                const [start, end] = line(t, side);
+                const [from, to] = line(t * 0.99999, side); // The very ends have no normal of their own
+                const normal = new THREE.Vector3(Math.cos(t), Math.sin(t), 0).cross(to.sub(from)).multiplyScalar(side).normalize();
+                for (const point of [start, end]) {
+                    positions.push(...point.multiplyScalar(radius).toArray());
+                    normals.push(...normal.toArray());
+                }
+                uvs.push(i / segments, 0, i / segments, 1);
             }
-
-            // Add UVs
-            const u1 = i / segments;
-            const u2 = (i + 1) / segments;
-            uvs.push(u1, 0, u2, 0, u1, 1, u2, 1);
+            for (let i = first; i < first + segments * 2; i += 2) {
+                if (side === 1) indices.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
+                else indices.push(i, i + 1, i + 2, i + 1, i + 3, i + 2);
+            }
         }
 
-        // Create BufferGeometry
         const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+        geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
         geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
         geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
         geometry.setIndex(indices);
-
-        // Compute better normals for smooth shading
-        geometry.computeVertexNormals();
-
-        // Center the geometry
-        geometry.center();
-
         return geometry;
     }
 

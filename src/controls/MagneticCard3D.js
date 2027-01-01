@@ -11,6 +11,7 @@ export class MagneticCard3D extends BaseControl3D {
         this.targetRotation = new THREE.Quaternion();
         this.currentRotation = new THREE.Quaternion();
         this.targetParallax = new THREE.Vector3();
+        this.usesDrag = true;
         this.velocity = new THREE.Vector3(0, 0, 0);
 
         this.create();

@@ -119,6 +119,7 @@ export class SemanticGhost extends THREE.Group {
      */
     guideTo(targetObject, text) {
         console.log("SemanticGhost: guideTo called for target", targetObject);
+        this.setVisible(true); // Starts following, so it has to come first
         this.state = 'GUIDING';
         this.targetObject = targetObject;
         this.scanTimer = 0;
@@ -126,8 +127,6 @@ export class SemanticGhost extends THREE.Group {
         // Immediate visual feedback
         this.updatePanelText(text);
 
-        // Ensure visible
-        this.setVisible(true);
         this.holoPanel.visible = true;
     }
 
@@ -170,6 +169,7 @@ export class SemanticGhost extends THREE.Group {
     }
 
     updatePanelText(text) {
+        this.panelText = text;
         const ctx = this.panelCtx;
         const w = 512, h = 256;
 
@@ -207,20 +207,20 @@ export class SemanticGhost extends THREE.Group {
         ctx.fillText(`${this.currentPersona.prefix} ANALYSIS`, 40, 50);
 
         // Body
-        ctx.font = '24px "Inter", sans-serif';
+        ctx.font = '600 36px "Inter", sans-serif';
         ctx.textAlign = 'center';
 
         // Simple wrap (split by spaces for demo)
         const words = text.split(' ');
         let line = '';
-        let y = 100;
+        let y = 120;
         for (let word of words) {
             const testLine = line + word + ' ';
             const metrics = ctx.measureText(testLine);
             if (metrics.width > 440) {
                 ctx.fillText(line, w / 2, y);
                 line = word + ' ';
-                y += 35;
+                y += 44;
             } else {
                 line = testLine;
             }
@@ -242,7 +242,7 @@ export class SemanticGhost extends THREE.Group {
 
             // Re-render current panel
             if (this.holoPanel.visible && this.targetObject) {
-                this.updatePanelText(this.targetObject.userData.helpText);
+                this.updatePanelText(this.panelText);
             }
         }
     }

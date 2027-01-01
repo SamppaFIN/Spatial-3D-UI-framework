@@ -78,6 +78,7 @@ export class TimeRibbon3D extends BaseControl3D {
 
         // Interaction
         this.isDragging = false;
+        this.usesDrag = true;
         this.dragStartPoint = null;
 
         // Now that all properties are initialized, create the visual elements
@@ -301,6 +302,31 @@ export class TimeRibbon3D extends BaseControl3D {
         }
 
         return null;
+    }
+
+    onMouseDown(event) {
+        if (!this.isEnabled || !this.checkIntersection(this.camera, event)) return;
+        this.isDragging = true;
+        this.scrubToPosition(this.positionOnCurve(this.ribbonPath, event));
+    }
+
+    onMouseMove(event) {
+        if (!this.isDragging) return super.onMouseMove(event);
+        this.scrubToPosition(this.positionOnCurve(this.ribbonPath, event, this.mapTimeToRibbon(this.currentTime)));
+    }
+
+    onMouseUp(event) {
+        this.endDrag();
+        super.onMouseUp(event);
+    }
+
+    /**
+     * Move to a position along the ribbon [0, 1]
+     */
+    scrubToPosition(t) {
+        this.currentTime = this.mapRibbonToTime(t);
+        this.updateHandlePosition();
+        this.onTimeChange(this.currentTime);
     }
 
     /**

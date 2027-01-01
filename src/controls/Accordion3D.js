@@ -1,4 +1,5 @@
 import { BaseControl3D } from '../core/BaseControl3D.js';
+import { fitText } from '../utils/fitText.js';
 import { getHTMLOverlay } from '../utils/HTMLOverlay.js';
 import { MarkdownRenderer } from '../utils/MarkdownRenderer.js';
 import * as THREE from 'three';
@@ -172,10 +173,11 @@ export class Accordion3D extends BaseControl3D {
         const titleCtx = titleCanvas.getContext('2d');
 
         titleCtx.fillStyle = `#${this.textColor.toString(16).padStart(6, '0')}`;
-        titleCtx.font = 'bold 32px Arial';
+        const title = itemConfig.title || `Item ${index + 1}`;
+        fitText(titleCtx, title, 72, titleCanvas.width - 140); // Room for the indicator
         titleCtx.textAlign = 'left';
         titleCtx.textBaseline = 'middle';
-        titleCtx.fillText(itemConfig.title || `Item ${index + 1}`, 20, titleCanvas.height / 2);
+        titleCtx.fillText(title, 20, titleCanvas.height / 2);
 
         // Add expand/collapse indicator
         const indicator = isOpen ? '▼' : '▶';
@@ -246,7 +248,7 @@ export class Accordion3D extends BaseControl3D {
             contentElement.style.height = `${htmlContentHeight * 0.8 * 100}px`; // Use htmlContentHeight, not minimal contentHeight
             contentElement.style.overflow = 'auto';
             contentElement.style.padding = '15px';
-            contentElement.style.fontSize = '14px';
+            contentElement.style.fontSize = itemConfig.contentFontSize || '14px';
             // Fix Contrast: Apply configured text color
             contentElement.style.color = `#${this.textColor.toString(16).padStart(6, '0')}`;
             // Ensure links are visible
@@ -368,10 +370,11 @@ export class Accordion3D extends BaseControl3D {
         const titleCtx = titleCanvas.getContext('2d');
 
         titleCtx.fillStyle = `#${this.textColor.toString(16).padStart(6, '0')}`;
-        titleCtx.font = 'bold 32px Arial';
+        const title = item.config.title || `Item ${index + 1}`;
+        fitText(titleCtx, title, 72, titleCanvas.width - 140);
         titleCtx.textAlign = 'left';
         titleCtx.textBaseline = 'middle';
-        titleCtx.fillText(item.config.title || `Item ${index + 1}`, 20, titleCanvas.height / 2);
+        titleCtx.fillText(title, 20, titleCanvas.height / 2);
 
         const indicator = item.isOpen ? '▼' : '▶';
         titleCtx.textAlign = 'right';

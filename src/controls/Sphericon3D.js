@@ -75,111 +75,45 @@ export class Sphericon3D extends BaseControl3D {
         this.createGlow();
     }
 
+    /**
+     * Two halves of a bicone, cut along its axis. The second one is turned a quarter, and its edges meet
+     * those of the first when the height is twice the radius (the cut is then a square).
+     */
     createSphericonGeometry() {
-        const radius = this.radius;
-        const height = this.height;
-        const segments = this.segments;
-
-        const vertices = [];
-        const indices = [];
+        const { radius, height, segments } = this;
+        const positions = [];
         const normals = [];
         const uvs = [];
 
-        // A Sphericon is made from a bicone (two cones joined at their bases)
-        // that is cut in half and rejoined with a 90-degree rotation
+        for (const side of [1, -1]) {
+            // The cut lies in the xy plane, so the quarter turn is around z
+            const push = (target, x, y, z) => target.push(...(side === 1 ? [x, y, z] : [-y, x, z]));
+            const rim = (angle) => push(positions, radius * Math.cos(angle), 0, side * radius * Math.sin(angle));
+            const normal = (angle, tip) => {
+                const length = Math.hypot(height / 2, radius);
+                push(normals, height / 2 / length * Math.cos(angle), tip * radius / length, side * height / 2 / length * Math.sin(angle));
+            };
 
-        // Create the bicone first, then apply the cut and rotation
-        const halfHeight = height / 2;
-
-        // Top cone apex
-        const topApex = new THREE.Vector3(0, halfHeight, 0);
-        // Bottom cone apex  
-        const bottomApex = new THREE.Vector3(0, -halfHeight, 0);
-
-        // Create vertices for the bicone surface
-        // We'll create it in parts that correspond to the cut sections
-
-        // For each segment around the bicone
-        for (let i = 0; i <= segments; i++) {
-            const theta1 = (i / segments) * Math.PI * 2;
-            const theta2 = ((i + 1) / segments) * Math.PI * 2;
-
-            // Determine which half this segment belongs to (for the 90° rotation)
-            const isFirstHalf = (theta1 < Math.PI);
-            const rotationOffset = isFirstHalf ? 0 : Math.PI / 2; // 90 degrees for second half
-
-            // Points on the base circle
-            const x1 = radius * Math.cos(theta1 + rotationOffset);
-            const z1 = radius * Math.sin(theta1 + rotationOffset);
-
-            // Create triangles for top cone
-            const basePoint1Top = new THREE.Vector3(x1, 0, z1);
-
-            // Top cone triangle
-            const baseIdx = vertices.length / 3;
-
-            vertices.push(
-                topApex.x, topApex.y, topApex.z,
-                basePoint1Top.x, basePoint1Top.y, basePoint1Top.z
-            );
-
-            // Bottom cone triangle  
-            vertices.push(
-                bottomApex.x, bottomApex.y, bottomApex.z,
-                basePoint1Top.x, basePoint1Top.y, basePoint1Top.z
-            );
-
-            // Calculate normals for the cone surfaces
-            const edge1 = new THREE.Vector3().subVectors(basePoint1Top, topApex);
-            const edge2 = new THREE.Vector3(
-                -Math.sin(theta1 + rotationOffset),
-                0,
-                Math.cos(theta1 + rotationOffset)
-            );
-            const normalTop = new THREE.Vector3().crossVectors(edge2, edge1).normalize();
-
-            const edge3 = new THREE.Vector3().subVectors(basePoint1Top, bottomApex);
-            const normalBottom = new THREE.Vector3().crossVectors(edge3, edge2).normalize();
-
-            // Add normals
-            for (let j = 0; j < 2; j++) {
-                normals.push(normalTop.x, normalTop.y, normalTop.z);
+            for (const tip of [1, -1]) {
+                for (let i = 0; i < segments; i++) {
+                    const angles = [i, i + 1].map(step => step / segments * Math.PI);
+                    if (side * tip === 1) angles.reverse(); // Counterclockwise from the outside
+                    push(positions, 0, tip * height / 2, 0);
+                    normal((angles[0] + angles[1]) / 2, tip);
+                    uvs.push((i + 0.5) / segments, (tip + 1) / 2);
+                    for (const angle of angles) {
+                        rim(angle);
+                        normal(angle, tip);
+                        uvs.push(angle / Math.PI, 0.5);
+                    }
+                }
             }
-            for (let j = 0; j < 2; j++) {
-                normals.push(normalBottom.x, normalBottom.y, normalBottom.z);
-            }
-
-            // UVs
-            const u = i / segments;
-            uvs.push(u, 1, u, 0.5);
-            uvs.push(u, 0, u, 0.5);
-        }
-
-        // Create quad strips around the surface
-        for (let i = 0; i < segments; i++) {
-            const baseIdx = i * 4;
-
-            // Top cone triangles
-            indices.push(
-                baseIdx, baseIdx + 1, baseIdx + 5,
-                baseIdx, baseIdx + 5, baseIdx + 4
-            );
-
-            // Bottom cone triangles
-            indices.push(
-                baseIdx + 2, baseIdx + 3, baseIdx + 7,
-                baseIdx + 2, baseIdx + 7, baseIdx + 6
-            );
         }
 
         const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+        geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
         geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
         geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-        geometry.setIndex(indices);
-        geometry.computeVertexNormals();
-        geometry.center();
-
         return geometry;
     }
 

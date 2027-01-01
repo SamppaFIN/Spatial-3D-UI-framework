@@ -45,6 +45,7 @@ export function usageOf(item, scene) {
     return [
         ...(code.includes('THREE.') ? ["import * as THREE from 'three';"] : []),
         "import { Scene3D } from './src/core/Scene3D.js';",
+        ...(code.includes('new Text(') ? ["import { Text } from 'troika-three-text';"] : []),
         `import { ${item.name} } from '${item.src.replace('../', './')}';`,
         '',
         "const { scene, camera, renderer } = new Scene3D(document.querySelector('canvas'));",

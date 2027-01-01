@@ -149,7 +149,19 @@
         .navbar-container {
             padding: 1rem 2rem;
         }
+
+        /* On a phone the panel slides in from below, and the advice for a mouse is of no use */
+        @media (max-width: 768px) {
+            .info-panel {
+                display: none;
+            }
+
+            .playground-container {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
+    <link rel="stylesheet" href="../styles/mobile-panel.css">
 </head>
 
 <body>
@@ -185,7 +197,7 @@
     <!-- Main Playground -->
     <div class="playground-container">
         <!-- Controls Panel -->
-        <aside class="controls-panel">
+        <aside class="controls-panel demo-controls">
             <h2>🎨 Component Creator</h2>
 
             <!-- Component Type -->
@@ -480,6 +492,7 @@
         }
 
         animate();
+        addButton.click(); // An empty view would not tell what to do
 
         // Handle resize
         window.addEventListener('resize', () => {
@@ -495,6 +508,7 @@
 
     <!-- Showcase JavaScript -->
     <script src="../scripts/showcase.js"></script>
+    <script type="module" src="../scripts/mobile-controls.js"></script>
 </body>
 
 </html>

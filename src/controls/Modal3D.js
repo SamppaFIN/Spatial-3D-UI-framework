@@ -1,4 +1,5 @@
 import { BaseControl3D } from '../core/BaseControl3D.js';
+import { fitText } from '../utils/fitText.js';
 import { getHTMLOverlay } from '../utils/HTMLOverlay.js';
 import * as THREE from 'three';
 
@@ -24,7 +25,6 @@ export class Modal3D extends BaseControl3D {
 
         // Modal state
         this.isOpen = config.isOpen !== undefined ? config.isOpen : false;
-        this.isAnimating = false;
 
         // Colors
         this.backgroundColor = config.backgroundColor || 0x1a1a2e;
@@ -208,13 +208,11 @@ export class Modal3D extends BaseControl3D {
 
         const canvas = document.createElement('canvas');
         canvas.height = 128;
-        // Increase width multiplier to 1.5x aspect ratio to guarantee no clipping
-        canvas.width = Math.ceil(128 * aspectRatio * 1.5);
+        canvas.width = Math.ceil(128 * aspectRatio);
         const ctx = canvas.getContext('2d');
 
         ctx.fillStyle = `#${this.titleColor.toString(16).padStart(6, '0')}`;
-        // Reduced font size to 36px to prevent clipping
-        ctx.font = 'bold 36px Arial';
+        fitText(ctx, this.title, 88, canvas.width - 40);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(this.title, canvas.width / 2, canvas.height / 2);
@@ -272,10 +270,9 @@ export class Modal3D extends BaseControl3D {
     }
 
     open() {
-        if (this.isOpen || this.isAnimating) return;
+        if (this.isOpen) return; // Also while it is still closing: a tap must not get lost
 
         this.isOpen = true;
-        this.isAnimating = true;
         this.targetScale = 1.0;
         this.targetOpacity = 1.0;
 
@@ -347,10 +344,9 @@ export class Modal3D extends BaseControl3D {
     }
 
     close() {
-        if (!this.isOpen || this.isAnimating) return;
+        if (!this.isOpen) return;
 
         this.isOpen = false;
-        this.isAnimating = true;
         this.targetScale = 0.0;
         this.targetOpacity = 0.0;
 
@@ -488,11 +484,6 @@ export class Modal3D extends BaseControl3D {
                 // We kept the transition in CSS, but we can force it here if we wanted strictly JS animation.
                 // For now, let's just stick to transform.
             }
-        }
-
-        // Check if animation is complete
-        if (Math.abs(this.currentScale - this.targetScale) < 0.01) {
-            this.isAnimating = false;
         }
 
         this.updateVisibility();

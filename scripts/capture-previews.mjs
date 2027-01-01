@@ -21,7 +21,7 @@ async function work() {
         try {
             if (item.live) {
                 await page.goto(`${SITE}#/stage/${item.id}`);
-                await page.addStyleTag({ content: '#view, #dock, .site-header, #stage-name { visibility: hidden }' });
+                await page.addStyleTag({ content: '#view, #dock, .site-header, #stage-name { visibility: hidden } #stage { inset: 0 !important }' });
                 await page.waitForSelector('#stage:not(.is-loading)', { timeout: 20000 });
                 await page.mouse.move(470, 280);
             } else {

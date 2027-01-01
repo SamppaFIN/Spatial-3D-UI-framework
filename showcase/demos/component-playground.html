@@ -259,7 +259,32 @@
             width: 120px;
             accent-color: #00d4ff;
         }
+
+        /* On a phone only the stepper stays; the inspector slides in from below */
+        @media (max-width: 768px) {
+            .control-panel,
+            .component-info,
+            .settings {
+                display: none;
+            }
+
+            .navigation {
+                left: 16px;
+                right: 80px;
+                justify-content: space-between;
+                padding: 8px 12px;
+                transform: none;
+            }
+
+            .nav-btn {
+                display: flex;
+                align-items: center;
+                min-height: 44px;
+                white-space: nowrap;
+            }
+        }
     </style>
+    <link rel="stylesheet" href="../styles/mobile-panel.css">
 </head>
 
 <body>
@@ -291,7 +316,7 @@
     </div>
 
     <!-- Inspector Panel (Hidden by default until a component is selected? Or just show for Slider3D for now) -->
-    <div class="inspector-panel" id="inspector">
+    <div class="inspector-panel demo-controls" id="inspector">
         <div class="inspector-title">
             <span>🎚️ Slider3D Inspector</span>
             <span style="font-size: 10px; opacity: 0.7;">LIVE</span>
@@ -912,6 +937,7 @@
         // Initialize Inspector
         setTimeout(initInspector, 500); // Small delay to ensure initialization
     </script>
+    <script type="module" src="../scripts/mobile-controls.js"></script>
 </body>
 
 </html>

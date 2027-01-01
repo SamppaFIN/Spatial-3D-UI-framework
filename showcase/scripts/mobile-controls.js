@@ -92,7 +92,7 @@
         backdrop = document.createElement('div');
         backdrop.className = BACKDROP_CLASS;
         backdrop.addEventListener('click', () => setVisible(false));
-        document.body.appendChild(backdrop);
+        panel.before(backdrop); // In the same stacking context, so that it stays below the panel
     }
 
     // ── Toggle Button ──
@@ -156,6 +156,12 @@
     }
 
     function onTouchStart(e) {
+        // A finger on a slider moves the slider, not the panel
+        if (e.target.closest('input, select, textarea')) {
+            isSwiping = false;
+            return;
+        }
+
         // Only track swipes starting near the handle (top 60px of panel)
         const touch = e.touches[0];
         const panelRect = panel.getBoundingClientRect();

@@ -177,7 +177,7 @@ export class HapticHorizon3D extends BaseControl3D {
                     proximity = max(pow(proximity, 2.0), uPulse); // Sharpen the falloff
 
                     // Base color with glow
-                    vec3 color = mix(uBaseColor * 0.1, uGlowColor, proximity);
+                    vec3 color = mix(uBaseColor * 0.5, uGlowColor, proximity);
                     
                     // Add emissive glow
                     float emissive = proximity * 2.0;
@@ -188,7 +188,7 @@ export class HapticHorizon3D extends BaseControl3D {
                     color *= pulse;
 
                     // Fade based on overall proximity
-                    float alpha = 0.05 + proximity * 0.95;
+                    float alpha = 0.3 + proximity * 0.7; // The line can be seen before it is touched
 
                     gl_FragColor = vec4(color, alpha);
                 }

@@ -92,9 +92,12 @@ export class BaseControl3D {
         this.raycaster = new THREE.Raycaster();
         this.mouse = new THREE.Vector2();
 
+        // Controls that are dragged set this, so that the camera stays still under the finger
+        this.usesDrag = false;
+
         // Double-click detection
         this.lastClickTime = 0;
-        this.doubleClickDelay = 500; // Increased to 500ms for better reliability
+        this.doubleClickDelay = 300; // ms; 0 makes every click a single click
         this.onDoubleClickCallback = config.onDoubleClick || null;
 
         // Tooltip and label configuration
@@ -307,6 +310,35 @@ export class BaseControl3D {
         return null;
     }
 
+    /**
+     * Where along a curve the pointer is, judged on the screen, so that it works from any camera angle.
+     * @param {THREE.Curve} curve - In the control's own coordinates
+     * @param {{clientX: number, clientY: number, target: Element}} event
+     * @param {number} [near] - Current position, for curves that cross themselves on the screen
+     * @returns {number} 0..1
+     */
+    positionOnCurve(curve, event, near = null) {
+        const canvas = event.target?.closest?.('canvas') || this.renderer?.domElement || document.querySelector('canvas');
+        const pointer = this.getMousePosition(event, canvas);
+        const aspect = canvas.clientWidth / canvas.clientHeight || 1;
+        const point = new THREE.Vector3();
+        this.group.updateWorldMatrix(true, false);
+
+        let best = near ?? 0;
+        let shortest = Infinity;
+        for (let i = 0; i <= 300; i++) {
+            const t = i / 300;
+            if (near !== null && Math.abs(t - near) > 0.15) continue;
+            point.copy(curve.getPoint(t)).applyMatrix4(this.group.matrixWorld).project(this.camera);
+            const distance = Math.hypot((point.x - pointer.x) * aspect, point.y - pointer.y);
+            if (distance < shortest) {
+                shortest = distance;
+                best = t;
+            }
+        }
+        return best;
+    }
+
     onMouseMove(event) {
         if (!this.isEnabled || !this.camera) return;
 
@@ -336,23 +368,12 @@ export class BaseControl3D {
             const timeSinceLastClick = currentTime - this.lastClickTime;
 
             if (timeSinceLastClick < this.doubleClickDelay && this.lastClickTime > 0) {
-                // Double-click detected - cancel pending single click
-                if (this.clickTimeout) {
-                    clearTimeout(this.clickTimeout);
-                    this.clickTimeout = null;
-                }
                 this.handleDoubleClick(intersect);
                 this.lastClickTime = 0; // Reset to prevent triple-click
             } else {
-                // Schedule single click with delay to allow double-click detection
+                // The click is answered at once. Waiting for a possible second one would make every tap feel slow.
                 this.lastClickTime = currentTime;
-                if (this.clickTimeout) {
-                    clearTimeout(this.clickTimeout);
-                }
-                this.clickTimeout = setTimeout(() => {
-                    this.handleClick(intersect);
-                    this.clickTimeout = null;
-                }, this.doubleClickDelay);
+                this.handleClick(intersect);
             }
         }
     }

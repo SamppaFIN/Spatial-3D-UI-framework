@@ -268,7 +268,11 @@ scene3D.getControls().maxDistance = 20;
 button.focusCamera();
 ```
 
-Double-clicking empty space returns the camera to its starting position.
+Double-clicking empty space returns the camera to its starting position. Double-clicking a control flies the camera to it and opens its details; the first click still counts as a click. Turn double clicks off for a control that is meant to be tapped quickly:
+
+```javascript
+button.doubleClickDelay = 0;
+```
 
 ### Event Handling
 
@@ -309,7 +313,7 @@ button.dispose();
 
 ### Accessibility
 
-The controls are drawn on a canvas, so screen readers and the Tab key do not reach them. Offer important actions as normal HTML elements too; see the [Accessibility Guide](https://samppafin.github.io/Spatial-3D-UI-framework/showcase/docs/accessibility.html).
+The controls are drawn on a canvas, so screen readers and the Tab key do not reach them. Offer important actions as normal HTML elements too, as the showcase does in `showcase/app/usecases.js`; see the [Accessibility Guide](https://samppafin.github.io/Spatial-3D-UI-framework/showcase/docs/accessibility.html).
 
 ## Troubleshooting
 

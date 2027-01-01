@@ -13,6 +13,7 @@ export class GestureLoom3D extends BaseControl3D {
         this.nodes = [];
         this.connections = [];
         this.activeLine = null;
+        this.usesDrag = true;
         this.startNode = null;
 
         // Config

@@ -1,6 +1,6 @@
 // Search over catalogue items and documentation sections. Every word of the query has to match something.
 
-const WEIGHTS = { title: 10, name: 10, tags: 6, kind: 5, category: 4, uses: 3, features: 2, text: 2 };
+const WEIGHTS = { title: 10, name: 10, tags: 6, kind: 5, category: 4, uses: 3, useTitle: 3, features: 2, text: 2 };
 const FORGIVING = ['title', 'name', 'tags', 'kind']; // Fields where a typing mistake is forgiven
 
 /** Lower case without accents: 'Gömböc' → 'gomboc'. */

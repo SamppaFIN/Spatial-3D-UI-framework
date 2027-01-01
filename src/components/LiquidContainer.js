@@ -32,73 +32,84 @@ export class LiquidContainer extends THREE.Group {
     }
 
     initTargets() {
-        // Create offscreen buffer
-        // Half resolution for performance + natural softness
-        const pixelRatio = this.renderer.getPixelRatio();
-        const w = 512 * pixelRatio;
-        const h = 512 * pixelRatio;
-
-        this.renderTarget = new THREE.WebGLRenderTarget(w, h, {
-            minFilter: THREE.LinearFilter,
-            magFilter: THREE.LinearFilter,
-            format: THREE.RGBAFormat,
-            type: THREE.FloatType, // Better precision for smooth gradients
-            depthBuffer: true,
-            stencilBuffer: false
+        // The content as it is. The blur reads the small copies, which are soft already.
+        this.renderTarget = new THREE.WebGLRenderTarget(512, 512, {
+            minFilter: THREE.LinearMipmapLinearFilter,
+            generateMipmaps: true
         });
+        // The content blurred. A small picture is enough, because the edge is cut out of it at full sharpness.
+        this.blurTarget = new THREE.WebGLRenderTarget(256, 256, { depthBuffer: false });
     }
 
     initDisplayMesh() {
-        // Custom Shader for Gooey Effect
-        const vertexShader = `
-            varying vec2 vUv;
-            void main() {
-                vUv = uv;
-                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-            }
-        `;
-
-        const fragmentShader = `
-            uniform sampler2D tDiffuse;
-            uniform float threshold;
-            uniform float smoothness;
-            varying vec2 vUv;
-
-            void main() {
-                // simple 9-tap Gaussian blur (approx)
-                vec4 color = vec4(0.0);
-                float total = 0.0;
-                float offset = 0.004; // Blur radius relative to UV
-
-                for (float x = -1.0; x <= 1.0; x += 1.0) {
-                    for (float y = -1.0; y <= 1.0; y += 1.0) {
-                        float weight = 1.0 - (abs(x) + abs(y)) * 0.25;
-                        color += texture2D(tDiffuse, vUv + vec2(x, y) * offset) * weight;
-                        total += weight;
-                    }
-                }
-                color /= total;
-
-                // Thresholding (Metaball effect)
-                // If alpha is high enough, keep opaque. If low, make transparent.
-                // Smoothstep handles antialiasing edges.
-                float a = smoothstep(threshold - smoothness, threshold + smoothness, color.a);
-                
-                // Discard fully transparent pixels to fix z-sorting issues?
-                if (a < 0.01) discard;
-
-                gl_FragColor = vec4(color.rgb, a);
-            }
-        `;
-
-        this.material = new THREE.ShaderMaterial({
+        // Blur over a disc: two rings of twelve samples. Neighbouring shapes run together within its radius.
+        this.blurMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
             uniforms: {
                 tDiffuse: { value: this.renderTarget.texture },
+                blur: { value: 0.06 } // Relative to the container
+            },
+            vertexShader: `
+                varying vec2 vUv;
+                void main() {
+                    vUv = uv;
+                    gl_Position = vec4(position.xy, 0.0, 1.0);
+                }
+            `,
+            fragmentShader: `
+                uniform sampler2D tDiffuse;
+                uniform float blur;
+                varying vec2 vUv;
+
+                void main() {
+                    vec4 color = texture2D(tDiffuse, vUv, 3.0);
+                    float total = 1.0;
+
+                    for (int ring = 1; ring <= 2; ring++) {
+                        for (int i = 0; i < 12; i++) {
+                            float angle = (float(i) + 0.5 * float(ring)) * 0.5235988;
+                            float weight = 1.0 - float(ring) * 0.3;
+                            color += texture2D(tDiffuse, vUv + vec2(cos(angle), sin(angle)) * blur * float(ring) / 2.0, 3.0) * weight;
+                            total += weight;
+                        }
+                    }
+                    gl_FragColor = color / total;
+                }
+            `,
+            blending: THREE.NoBlending,
+            depthTest: false,
+            depthWrite: false
+        }));
+        this.blurMesh.frustumCulled = false;
+
+        // Threshold (metaball effect): where the blurred alpha is high enough, the liquid is opaque
+        this.material = new THREE.ShaderMaterial({
+            uniforms: {
+                tDiffuse: { value: this.blurTarget.texture },
                 threshold: { value: 0.5 },
                 smoothness: { value: 0.05 }
             },
-            vertexShader,
-            fragmentShader,
+            vertexShader: `
+                varying vec2 vUv;
+                void main() {
+                    vUv = uv;
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                }
+            `,
+            fragmentShader: `
+                uniform sampler2D tDiffuse;
+                uniform float threshold;
+                uniform float smoothness;
+                varying vec2 vUv;
+
+                void main() {
+                    vec4 color = texture2D(tDiffuse, vUv);
+                    float a = smoothstep(threshold - smoothness, threshold + smoothness, color.a);
+                    if (a < 0.01) discard;
+
+                    gl_FragColor = vec4(color.rgb / color.a, a); // The blur also mixed in the empty surroundings
+                    #include <colorspace_fragment>
+                }
+            `,
             transparent: true,
             side: THREE.DoubleSide
         });
@@ -165,6 +176,8 @@ export class LiquidContainer extends THREE.Group {
         // Let's try: Helper Scene approach
         this.helperScene.add(this.contentGroup);
         this.renderer.render(this.helperScene, camera);
+        this.renderer.setRenderTarget(this.blurTarget);
+        this.renderer.render(this.blurMesh, camera);
 
         // 4. Restore
         this.contentGroup.visible = false; // Hide from main pass
@@ -172,5 +185,10 @@ export class LiquidContainer extends THREE.Group {
 
         this.renderer.setRenderTarget(originalTarget);
         this.renderer.setClearColor(originalClearColor, originalClearAlpha);
+    }
+
+    dispose() {
+        for (const part of [this.renderTarget, this.blurTarget, this.material, this.blurMesh.material, this.blurMesh.geometry, this.displayMesh.geometry]) part.dispose();
+        this.removeFromParent();
     }
 }

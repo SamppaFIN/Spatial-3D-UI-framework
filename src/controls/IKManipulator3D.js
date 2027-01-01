@@ -38,6 +38,7 @@ export class IKManipulator3D extends BaseControl3D {
         // State
         this.handles = [];
         this.boneLines = [];
+        this.usesDrag = true;
         this.activeHandle = null;
         this.isDragging = false;
 

@@ -45,11 +45,13 @@ export class KineticSculpture3D extends BaseControl3D {
 
         // State
         this.currentScale = 1.0;
+        this.restScale = 1.0; // Where it settles: the volume that was last set
         this.currentRotation = new THREE.Euler(0, 0, 0);
         this.stretchAmount = 0;
         this.baseScale = new THREE.Vector3(1, 1, 1);
 
         // Interaction
+        this.usesDrag = true;
         this.isDragging = false;
         this.dragStartPosition = new THREE.Vector3();
         this.dragStartScale = 1.0;
@@ -275,8 +277,52 @@ export class KineticSculpture3D extends BaseControl3D {
      */
     endDrag() {
         this.isDragging = false;
+        this.restScale = Math.min(1, this.currentScale);
         this.lastGesture = 'idle';
         this.sculptureMaterial.uniforms.uGestureState.value = 0;
+    }
+
+    onMouseDown(event) {
+        if (!this.isEnabled || !this.checkIntersection(this.camera, event)) return;
+        this.startDrag(this.pointerPosition(event));
+    }
+
+    onMouseMove(event) {
+        if (!this.isDragging) return super.onMouseMove(event);
+        this.updateDrag(this.pointerPosition(event));
+    }
+
+    onMouseUp(event) {
+        if (this.isDragging) this.endDrag();
+        super.onMouseUp(event);
+    }
+
+    /**
+     * The pointer on a plane through the sculpture, seen from the camera: x to the right, y up
+     */
+    pointerPosition(event) {
+        const canvas = event.target?.closest?.('canvas') || document.querySelector('canvas');
+        const pointer = this.getMousePosition(event, canvas);
+        const center = this.group.getWorldPosition(new THREE.Vector3()).applyMatrix4(this.camera.matrixWorldInverse);
+        const ray = new THREE.Vector3(pointer.x, pointer.y, 0.5).applyMatrix4(this.camera.projectionMatrixInverse);
+        return ray.multiplyScalar(center.z / ray.z).setZ(0);
+    }
+
+    /**
+     * @param {number} volume - 0..100
+     */
+    setVolume(volume) {
+        this.restScale = 1 - Math.max(0, Math.min(100, volume)) / 200;
+        this.onVolumeChange(this.mapScaleToVolume(this.restScale));
+    }
+
+    /**
+     * @param {number} time - 0..100
+     */
+    setTime(time) {
+        this.currentRotation.y = time / 100 * Math.PI * 2;
+        this.sculptureMesh.rotation.y = this.currentRotation.y;
+        this.onTimeChange(time);
     }
 
     /**
@@ -297,7 +343,7 @@ export class KineticSculpture3D extends BaseControl3D {
         }
         // Rotation detection (horizontal drag)
         else if (Math.abs(delta.x) > 0.5 && Math.abs(delta.y) < 0.3) {
-            const rotationDelta = delta.x * 0.01;
+            const rotationDelta = delta.x / this.radius * Math.PI / 2; // Across the sculpture is half a turn
             this.currentRotation.y = this.dragStartRotation.y + rotationDelta;
             const time = this.mapRotationToTime(this.currentRotation.y);
             this.onTimeChange(time);
@@ -309,6 +355,7 @@ export class KineticSculpture3D extends BaseControl3D {
         else if (delta.y > 0.5 && deltaLength > 0.5) {
             this.stretchAmount = deltaLength * 0.2;
             this.currentScale = Math.min(1.5, this.dragStartScale + this.stretchAmount);
+            this.onVolumeChange(this.mapScaleToVolume(this.currentScale));
 
             if (this.stretchAmount > 0.5) {
                 this.onSettingsOpen();
@@ -327,7 +374,7 @@ export class KineticSculpture3D extends BaseControl3D {
      */
     mapScaleToVolume(scale) {
         // Inverse mapping: smaller scale = higher volume
-        return Math.round((1 - scale) * 100);
+        return Math.round(Math.max(0, Math.min(1, (1 - scale) * 2)) * 100);
     }
 
     /**
@@ -353,8 +400,7 @@ export class KineticSculpture3D extends BaseControl3D {
 
         // Smooth scale animation when not dragging
         if (!this.isDragging) {
-            const targetScale = 1.0;
-            this.currentScale += (targetScale - this.currentScale) * 0.05;
+            this.currentScale += (this.restScale - this.currentScale) * 0.05;
             this.sculptureMesh.scale.setScalar(this.currentScale);
 
             // Reset gesture state

@@ -47,6 +47,7 @@ export class Slider3D extends BaseControl3D {
         this.velocity = 0;
         this.tension = config.tension || 0.15;
         this.friction = config.friction || 0.8;
+        this.usesDrag = true;
         this.isDragging = false;
         this.zOffsetCurrent = 0;
         this.glowPulse = 0;

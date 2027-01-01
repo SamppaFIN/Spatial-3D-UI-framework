@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BaseControl3D } from '../core/BaseControl3D.js';
+import { fitText } from '../utils/fitText.js';
 
 export class RadialMenu3D extends BaseControl3D {
     constructor(scene, camera, position = [0, 0, 0], config = {}) {
@@ -10,7 +11,7 @@ export class RadialMenu3D extends BaseControl3D {
         this.innerRadius = config.innerRadius || 0.5;
         this.sectorColor = config.sectorColor || 0x333333;
         this.activeColor = config.activeColor || 0xff0000;
-        this.hoverColor = config.hoverColor || 0xffffff;
+        this.hoverColor = new THREE.Color(config.hoverColor ?? 0xffffff); // Mixed into the colour of the item
         this.hoverZPop = config.hoverZPop || 0.3;
         this.gap = config.gap || 0.05; // Gap between sectors in radians
         this.depth = config.depth || 0.1;
@@ -131,7 +132,7 @@ export class RadialMenu3D extends BaseControl3D {
         canvas.height = 128; // Wide aspect
 
         ctx.fillStyle = 'white';
-        ctx.font = 'bold 40px Inter, sans-serif';
+        fitText(ctx, item.label, 72, 236, 'Inter, sans-serif');
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.shadowColor = 'black';
@@ -174,7 +175,7 @@ export class RadialMenu3D extends BaseControl3D {
             const isHovered = (i === this.activeIndex);
             const targetZ = isHovered ? this.hoverZPop : 0;
             const targetScale = isHovered ? 1.05 : 1.0;
-            const targetColor = isHovered ? this.hoverColor : (sector.mesh.userData.item.color || this.sectorColor);
+            const color = sector.mesh.userData.item.color || this.sectorColor;
 
             // Lerp Z (manual quick lerp for now, or just set)
             // Ideally use animation loop. 
@@ -186,8 +187,8 @@ export class RadialMenu3D extends BaseControl3D {
 
             // Direct set for responsiveness first
             sector.mesh.position.z = targetZ;
-            sector.mesh.material.color.setHex(isHovered ? 0xffffff : targetColor); // Highlight white
-            sector.mesh.material.emissive.setHex(isHovered ? 0x444444 : 0x000000);
+            sector.mesh.material.color.setHex(color);
+            if (isHovered) sector.mesh.material.color.lerp(this.hoverColor, 0.12); // Lighter, but the white label stays readable
         });
     }
 

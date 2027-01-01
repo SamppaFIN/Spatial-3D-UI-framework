@@ -3,6 +3,7 @@ import { SpatialControls } from '../controls/SpatialControls.js';
 import { StarfieldBackground } from './StarfieldBackground.js';
 import { CoordinatePlane } from './CoordinatePlane.js';
 import { getHTMLOverlay } from '../utils/HTMLOverlay.js';
+import { AdaptiveResolution } from '../utils/AdaptiveResolution.js';
 
 /**
  * SpatialEnvironment
@@ -47,9 +48,9 @@ export class SpatialEnvironment {
         this.camera.position.set(...this.config.cameraPos);
 
         // 3. Renderer
-        this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: true });
         this.renderer.setSize(this.width, this.height);
-        this.renderer.setPixelRatio(window.devicePixelRatio);
+        this.resolution = new AdaptiveResolution(this.renderer);
 
         // Clear existing canvas if any
         if (this.container.querySelector('canvas')) {
@@ -110,6 +111,7 @@ export class SpatialEnvironment {
         // Custom updates
         this.updatables.forEach(obj => obj.update(delta, time));
 
+        this.resolution.update();
         this.renderer.render(this.scene, this.camera);
 
         // Render HTML Overlay

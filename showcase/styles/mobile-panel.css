@@ -26,9 +26,12 @@
     /* === Bottom Sheet Panel === */
     .demo-controls {
         position: fixed;
+        top: auto;
         bottom: 0;
         left: 0;
         right: 0;
+        width: auto;
+        max-width: none;
         background: var(--mobile-panel-bg);
         backdrop-filter: blur(20px);
         -webkit-backdrop-filter: blur(20px);
@@ -36,7 +39,7 @@
         border-top: 1px solid var(--mobile-panel-border);
         border-radius: var(--mobile-panel-radius) var(--mobile-panel-radius) 0 0;
         padding: 20px;
-        padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); /* The last row can be scrolled clear of the button */
 
         /* Hidden below viewport by default */
         transform: translateY(110%);
@@ -164,7 +167,7 @@
 
     .demo-controls {
         padding: 16px;
-        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
     }
 
     #mobile-controls-toggle {
