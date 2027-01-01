@@ -1,6 +1,6 @@
 {
   "name": "spatial-ui-3d",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "3D Spatial UI Component Library - Transform web controls into immersive 3D spatial interfaces",
   "type": "module",
   "main": "src/index.js",

@@ -340,7 +340,7 @@ import { Button3D } from './src/controls/Button3D.js'; // ✓ named import, rela
 
 For issues, questions, or contributions:
 - **GitHub Issues**: [Report a bug](https://github.com/SamppaFIN/Spatial-3D-UI-framework/issues)
-- **Documentation**: [Full docs](https://samppafin.github.io/Spatial-3D-UI-framework/showcase/docs/)
+- **Documentation**: [Full docs](https://samppafin.github.io/Spatial-3D-UI-framework/showcase/#/docs)
 
 ---
 

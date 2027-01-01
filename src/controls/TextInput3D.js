@@ -65,7 +65,8 @@ export class TextInput3D extends BaseControl3D {
     createHiddenInput() {
         const input = document.createElement('input');
         input.type = 'text';
-        input.style.position = 'absolute';
+        input.style.position = 'fixed'; // The browser scrolls to the input while typing
+        input.style.top = '0';
         input.style.opacity = '0';
         input.style.width = '1px';
         input.style.height = '1px';

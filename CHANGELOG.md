@@ -5,6 +5,23 @@ All notable changes to the Spatial UI 3D Framework will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2027-01-01
+
+### Changed
+- The showcase is one single-page site: a stage with live components, a browse page, item pages and the documentation
+- `showcase/components/` and `showcase/demos/` lead to the browse page; every component and demo page keeps its address
+
+### Added
+- Search over components, demos and documentation, with suggestions while typing (`/` or Ctrl+K)
+- Filters by kind and category, sorting, and an address for every view
+- Item pages with a live scene, its code and the options read from the source
+- Night mode, which follows the system until chosen
+- `scripts/capture-previews.mjs` takes the pictures for the browse page
+
+### Fixed
+- `Accordion3D` titles are no longer stretched sideways
+- Typing into a `TextInput3D` on a long page no longer scrolls to the end of the page
+
 ## [2.1.0] - 2027-01-01
 
 ### Changed

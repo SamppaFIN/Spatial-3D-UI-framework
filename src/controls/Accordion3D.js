@@ -167,8 +167,8 @@ export class Accordion3D extends BaseControl3D {
 
         // Create header text
         const titleCanvas = document.createElement('canvas');
-        titleCanvas.width = 512;
         titleCanvas.height = 128;
+        titleCanvas.width = Math.round(128 * (this.width * 0.9) / (this.itemHeight * 0.6)); // Same shape as the title plane
         const titleCtx = titleCanvas.getContext('2d');
 
         titleCtx.fillStyle = `#${this.textColor.toString(16).padStart(6, '0')}`;
@@ -363,8 +363,8 @@ export class Accordion3D extends BaseControl3D {
 
         // Recreate title texture with updated indicator
         const titleCanvas = document.createElement('canvas');
-        titleCanvas.width = 512;
         titleCanvas.height = 128;
+        titleCanvas.width = Math.round(128 * (this.width * 0.9) / (this.itemHeight * 0.6)); // Same shape as the title plane
         const titleCtx = titleCanvas.getContext('2d');
 
         titleCtx.fillStyle = `#${this.textColor.toString(16).padStart(6, '0')}`;

@@ -10,7 +10,7 @@
 
 Spatial UI 3D is a comprehensive framework for building stunning 3D user interfaces in the browser. With **26+ interactive components**, smooth animations, and a focus on spatial design, it enables developers to create immersive experiences that go beyond traditional 2D interfaces.
 
-**[🎮 Live Demo](https://samppafin.github.io/Spatial-3D-UI-framework/showcase/)** | **[📚 Documentation](https://samppafin.github.io/Spatial-3D-UI-framework/showcase/docs/)** | **[🎯 Component Playground](https://samppafin.github.io/Spatial-3D-UI-framework/showcase/demos/component-playground.html)**
+**[🎮 Live Demo](https://samppafin.github.io/Spatial-3D-UI-framework/showcase/)** | **[📚 Documentation](https://samppafin.github.io/Spatial-3D-UI-framework/showcase/#/docs)** | **[🎯 Component Playground](https://samppafin.github.io/Spatial-3D-UI-framework/showcase/demos/component-playground.html)**
 
 ---
 
@@ -97,7 +97,9 @@ spatial-ui-3d/
 │   └── main.js                  # Full demo entry point
 │
 ├── showcase/                    # 🎪 Live demo website
-│   ├── index.html               # Showcase hub (78KB)
+│   ├── index.html               # The site: one page for everything
+│   ├── app/                     # Site code: catalogue, search, live stage, views
+│   ├── previews/                # Pictures for browsing (scripts/capture-previews.mjs)
 │   ├── components/              # 26 individual component pages
 │   ├── demos/                   # 50+ narrative demo experiences
 │   ├── docs/                    # HTML documentation
@@ -650,7 +652,7 @@ Explore our collection of **10+ narrative demos**, each showcasing components in
 - ⚛️ **Quantum Computer Lab** - Quantum computing interface
 - 💭 **Dream Architect Studio** - Surreal dream creation space
 
-**[View All Demos →](https://samppafin.github.io/Spatial-3D-UI-framework/showcase/demos/)**
+**[View All Demos →](https://samppafin.github.io/Spatial-3D-UI-framework/showcase/#/browse?type=demo)**
 
 ## 🚀 Quick Start
 
@@ -666,6 +668,10 @@ npm start
 ```
 
 Visit `http://localhost:3002` to see the showcase.
+
+**Adding something to the site:** list the page or control in `showcase/app/catalogue.js`, give a control a live scene in
+`showcase/app/scenes.js`, and take its picture with `node scripts/capture-previews.mjs <id>`. Search, browsing and the
+item page follow from that, and `npm test` tells you if something is missing.
 
 ### Basic Usage
 

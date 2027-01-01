@@ -1,0 +1,1006 @@
+/* One page, one sky. The colour of the item on show (--aura) tints the background;
+   night is either the visitor's choice or asked for by components that are made of light. */
+
+@property --aura {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #b9c6ff;
+}
+
+:root {
+    color-scheme: light;
+    --sky: color-mix(in oklab, var(--aura) 72%, #fff);
+    --zenith: color-mix(in oklab, var(--aura) 52%, #fff);
+    --floor: color-mix(in oklab, var(--aura) 88%, #6a5a8c);
+    --name: color-mix(in oklab, var(--sky) 38%, #fff);
+    --ink: #17121f;
+    --ink-soft: #473f52;
+    --line: color-mix(in oklab, #17121f 18%, transparent);
+    --card: #fff;
+    --solid: #17121f;
+    --on-solid: #fff;
+    --tint: color-mix(in oklab, var(--aura) 55%, #fff);
+    --gap: clamp(1rem, 3vw, 2.5rem);
+    --dock: 5.5rem;
+    font-family: 'Google Sans Flex', ui-rounded, system-ui, sans-serif;
+    font-size: 100%;
+    line-height: 1.5;
+    transition: --aura 0.6s ease-out;
+}
+
+:root.night {
+    color-scheme: dark;
+    --sky: color-mix(in oklab, var(--aura) 9%, #0d1033);
+    --zenith: color-mix(in oklab, var(--aura) 5%, #090b26);
+    --floor: color-mix(in oklab, var(--aura) 20%, #12153f);
+    --name: color-mix(in oklab, var(--aura) 26%, #232a63);
+    --ink: #f6f3ff;
+    --ink-soft: #cfcdec;
+    --line: color-mix(in oklab, #f6f3ff 22%, transparent);
+    --card: #2b2d68;
+    --solid: #f6f3ff;
+    --on-solid: #14122b;
+    --tint: #3d4088;
+}
+
+*,
+::before,
+::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    min-height: 100svh;
+    color: var(--ink);
+    background: linear-gradient(var(--zenith), var(--sky) 48%, var(--sky) 60%, var(--floor)) fixed var(--sky);
+}
+
+h1,
+h2,
+h3,
+h4 {
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+h1 {
+    font-size: clamp(2.5rem, 6vw, 4.25rem);
+}
+
+h1:focus,
+h2:focus {
+    outline: none; /* Focus moves here on a page change, for screen readers */
+}
+
+h2 {
+    margin-top: 2.5rem;
+    font-size: 1.5rem;
+}
+
+p {
+    margin: 0;
+}
+
+a {
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+}
+
+mark {
+    color: inherit;
+    background: color-mix(in oklab, var(--card) 80%, transparent);
+    border-radius: 0.2em;
+    box-shadow: 0 0 0 0.1em color-mix(in oklab, var(--card) 80%, transparent);
+}
+
+.icon {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.skip {
+    position: fixed;
+    z-index: 30;
+    top: 0.5rem;
+    left: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: var(--solid);
+    color: var(--on-solid);
+    border-radius: 999px;
+}
+
+.skip:not(:focus) {
+    transform: translateY(-200%);
+}
+
+/* ── Header ── */
+
+.site-header {
+    position: absolute;
+    z-index: 10;
+    inset: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 1rem;
+    padding: 1.25rem var(--gap);
+}
+
+.wordmark {
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-stretch: 125%;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+}
+
+.wordmark small {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 400;
+    font-stretch: 100%;
+    letter-spacing: 0;
+}
+
+.site-nav {
+    display: flex;
+    gap: clamp(0.9rem, 2.5vw, 1.75rem);
+}
+
+.site-nav a {
+    padding: 0.25rem 0;
+    font-weight: 500;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current] {
+    border-color: currentColor;
+}
+
+/* ── Stage ── */
+
+#stage {
+    position: fixed;
+    inset: 0;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+#stage-name {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-weight: 700;
+    line-height: 0.86;
+    letter-spacing: -0.03em;
+    text-align: center;
+    color: var(--name);
+    user-select: none;
+}
+
+#stage-canvas {
+    position: absolute;
+    inset: 0;
+    color: #fff; /* Components put white HTML text on their dark panels */
+    transition: opacity 0.3s;
+}
+
+.is-loading #stage-canvas,
+.has-failed #stage-canvas {
+    opacity: 0;
+}
+
+.stage-failed {
+    display: none;
+    position: absolute;
+    inset: auto 0 12rem;
+    padding-inline: var(--gap);
+    text-align: center;
+}
+
+.has-failed .stage-failed {
+    display: block;
+}
+
+.stage-bar {
+    position: fixed;
+    inset: auto 0 calc(var(--dock) + 0.5rem);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    gap: 1rem 2rem;
+    padding-inline: var(--gap);
+    pointer-events: none; /* The object can be reached between the texts */
+}
+
+.stage-bar a {
+    pointer-events: auto;
+}
+
+.stage-about strong {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.stage-about span {
+    display: block;
+    max-width: 24rem;
+    text-wrap: pretty;
+}
+
+.stepper {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.stepper a {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+}
+
+.stepper a:hover {
+    background: color-mix(in oklab, var(--card) 60%, transparent);
+}
+
+.stepper span {
+    min-width: 4rem;
+    text-align: center;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+}
+
+.stage-bar .actions {
+    justify-content: end;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.25rem;
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--card);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.button:hover {
+    background: var(--tint);
+}
+
+.button.primary {
+    color: var(--on-solid);
+    background: var(--solid);
+}
+
+.button.primary:hover {
+    background: color-mix(in oklab, var(--solid) 84%, var(--aura));
+}
+
+/* ── Dock ── */
+
+#dock {
+    position: fixed;
+    z-index: 20;
+    left: 50%;
+    bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: min(36rem, 100% - 2rem);
+    padding: 0.375rem 0.375rem 0.375rem 1.25rem;
+    color: #fff;
+    background: #17121f;
+    border-radius: 999px;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3); /* Keeps its edge over dark code blocks */
+    transform: translateX(-50%);
+}
+
+#dock :focus-visible {
+    outline-color: #fff;
+    outline-offset: -2px;
+}
+
+#dock label {
+    display: flex;
+}
+
+#search {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0;
+    font: inherit;
+    font-size: 1rem;
+    color: inherit;
+    background: none;
+    border: 0;
+    outline: none;
+    appearance: none;
+}
+
+#dock:has(#search:focus-visible) {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+}
+
+#search::placeholder {
+    color: #cbc4d6;
+    opacity: 1;
+}
+
+#search::-webkit-search-cancel-button {
+    filter: grayscale(1) brightness(3);
+}
+
+#dock kbd {
+    padding: 0 0.5rem;
+    font: inherit;
+    font-size: 0.875rem;
+    color: #cbc4d6;
+    border: 1px solid #5d566b;
+    border-radius: 0.375rem;
+}
+
+#dock:focus-within kbd {
+    visibility: hidden;
+}
+
+#dock-link {
+    padding: 0.5rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: 999px;
+}
+
+#dock-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+
+#theme {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: #17121f;
+    background: var(--aura);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+#theme:disabled {
+    cursor: default;
+}
+
+#theme[aria-pressed='true'] .icon {
+    fill: currentColor;
+}
+
+#suggestions {
+    position: absolute;
+    inset: auto 0 calc(100% + 0.5rem);
+    padding: 0.5rem;
+    color: var(--ink);
+    background: var(--card);
+    border-radius: 1.5rem;
+    box-shadow: 0 1rem 3rem rgb(23 18 31 / 0.2);
+}
+
+#suggestions a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.625rem 0.875rem;
+    text-decoration: none;
+    border-radius: 1rem;
+}
+
+#suggestions strong {
+    font-weight: 600;
+}
+
+#suggestions span {
+    overflow: hidden;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#suggestions a:hover,
+#suggestions [aria-selected='true'] {
+    background: var(--tint);
+}
+
+#suggestions mark {
+    background: color-mix(in oklab, var(--aura) 75%, var(--card));
+    box-shadow: 0 0 0 0.1em color-mix(in oklab, var(--aura) 75%, var(--card));
+}
+
+.night #suggestions mark,
+.night .row mark {
+    color: #17121f;
+    background: var(--aura);
+    box-shadow: 0 0 0 0.1em var(--aura);
+}
+
+/* ── Pages ── */
+
+.page {
+    max-width: 76rem;
+    margin-inline: auto;
+    padding: 8.5rem var(--gap) calc(var(--dock) + 3rem);
+}
+
+.lead {
+    max-width: 44rem;
+    margin-top: 1.25rem;
+    font-size: 1.125rem;
+    text-wrap: pretty;
+}
+
+.hint {
+    color: var(--ink-soft);
+}
+
+/* ── Browse ── */
+
+.tabs {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+    overflow-x: auto;
+}
+
+.tabs a {
+    padding: 0.5rem 0;
+    font-size: 1.125rem;
+    font-weight: 500;
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+}
+
+.tabs a:hover,
+.tabs [aria-current] {
+    border-color: currentColor;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.chips a {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.25rem 1rem;
+    font-weight: 500;
+    text-decoration: none;
+    background: var(--card);
+    border-radius: 999px;
+}
+
+.chips a:hover {
+    background: var(--tint);
+}
+
+.chips [aria-current],
+.chips [aria-current]:hover {
+    color: var(--on-solid);
+    background: var(--solid);
+}
+
+.browse-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.5rem 0 0.75rem;
+}
+
+.browse-bar select {
+    min-height: 2.5rem;
+    margin-left: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    font: inherit;
+    color: var(--ink);
+    background: var(--card);
+    border: 0;
+    border-radius: 999px;
+}
+
+.rows {
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+}
+
+.browse .rows {
+    margin-top: 0;
+}
+
+.rows li {
+    border-bottom: 1px solid var(--line);
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2.5vw, 2rem);
+    padding: 1rem 0;
+    text-decoration: none;
+}
+
+.row img {
+    flex: none;
+    width: clamp(6.5rem, 17vw, 12rem);
+    height: auto;
+    border-radius: 1rem;
+}
+
+.row-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+}
+
+.row strong {
+    font-size: clamp(1.375rem, 3.4vw, 2.5rem);
+    font-weight: 600;
+    font-stretch: 110%;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.row small {
+    margin-top: 0.25rem;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.row-text > span {
+    color: var(--ink-soft);
+    text-wrap: pretty;
+}
+
+.row > .icon {
+    opacity: 0.55;
+    transition: transform 0.2s, opacity 0.2s;
+}
+
+.row:hover > .icon {
+    opacity: 1;
+    transform: translateX(0.25rem);
+}
+
+.empty {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    padding: 2rem 0;
+    font-size: 1.25rem;
+}
+
+/* ── Item ── */
+
+.crumbs {
+    margin-bottom: 0.5rem;
+}
+
+.crumbs a,
+.links a,
+.prose a,
+.facts a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+}
+
+.kind {
+    margin-top: 0.5rem;
+    font-size: 1.25rem;
+}
+
+.item .actions {
+    margin-top: 1.25rem;
+}
+
+.features {
+    margin: 1rem 0 0;
+    padding-left: 1.25rem;
+}
+
+.code {
+    position: relative;
+    margin-top: 0.75rem;
+}
+
+pre {
+    margin: 0;
+    padding: 1.25rem;
+    overflow-x: auto;
+    font: 0.875rem/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    color: #f2eefb;
+    background: #17121f;
+    border-radius: 1.25rem;
+}
+
+.night pre {
+    background: #090b26;
+}
+
+code {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.9em;
+}
+
+pre code {
+    font-size: inherit;
+}
+
+.copy,
+.code-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    padding: 0.25rem 0.875rem;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #17121f;
+    background: var(--aura);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.copy {
+    position: absolute;
+    top: 0.625rem;
+    right: 0.625rem;
+}
+
+table {
+    width: 100%;
+    margin-top: 0.75rem;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 0.5rem 1rem 0.5rem 0;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid var(--line);
+}
+
+th {
+    font-weight: 500;
+}
+
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.runner {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    background: #0d1033;
+    border-radius: 1.5rem;
+}
+
+.runner img,
+.runner iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+}
+
+.runner .button {
+    position: relative;
+    min-height: 3.5rem;
+    padding-inline: 1.75rem;
+    font-size: 1.125rem;
+    color: #17121f;
+    background: #fff;
+}
+
+/* ── Docs ── */
+
+.facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 1.5rem 2.5rem;
+    margin: 1.25rem 0 0;
+}
+
+.facts dt {
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.facts dd {
+    margin: 0.25rem 0 0;
+}
+
+.docs {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 3rem;
+}
+
+.docs-nav {
+    position: sticky;
+    top: 2rem;
+    display: grid;
+    align-self: start;
+    max-height: calc(100svh - var(--dock) - 3rem);
+    overflow-y: auto;
+}
+
+.docs-nav a {
+    padding: 0.375rem 0;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.docs-nav div {
+    display: grid;
+    margin: 0 0 0.75rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--line);
+}
+
+.docs-nav div a {
+    font-weight: 400;
+    line-height: 1.3;
+}
+
+.docs-nav a:hover,
+.docs-nav [aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+
+.prose {
+    max-width: 48rem;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose pre {
+    margin-block: 0.875rem 0;
+}
+
+.prose h2 {
+    scroll-margin-top: 1.5rem;
+    font-size: 1.875rem;
+}
+
+.prose h3 {
+    margin-top: 1.75rem;
+    font-size: 1.25rem;
+}
+
+.prose h4 {
+    margin-top: 1.25rem;
+    font-size: 1.0625rem;
+}
+
+.prose :not(pre) > code {
+    padding: 0.1em 0.35em;
+    background: color-mix(in oklab, var(--card) 65%, transparent);
+    border-radius: 0.35em;
+}
+
+.prose .code-block {
+    margin-top: 1rem;
+}
+
+.prose .code-block-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.prose .code-block pre {
+    margin: 0;
+}
+
+/* ── Wide: the object stands beside the text ── */
+
+@media (min-width: 60rem) {
+    body[data-view='item'] #stage {
+        right: 52%;
+        bottom: var(--dock);
+    }
+
+    .beside-stage {
+        max-width: none;
+        margin-left: 48%;
+        padding-left: 1rem;
+    }
+
+    .beside-stage .item-text {
+        max-width: 42rem;
+    }
+
+    .beside-runner {
+        display: grid;
+        grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+        gap: 2.5rem;
+        align-items: start;
+        max-width: 96rem;
+    }
+
+    .beside-runner h1 {
+        font-size: clamp(2.25rem, 3.6vw, 3.5rem);
+    }
+}
+
+/* ── Narrow ── */
+
+@media (max-width: 59.99rem) {
+    body[data-view='item'] #stage {
+        position: absolute;
+        inset: 5rem 0 auto;
+        height: 44svh;
+    }
+
+    body[data-view='item'] #stage canvas {
+        touch-action: pan-y !important; /* The page scrolls past the stage */
+    }
+
+    .beside-stage {
+        padding-top: calc(44svh + 6rem);
+    }
+
+    .stage-bar {
+        grid-template-columns: 1fr auto;
+    }
+
+    .stage-bar .stepper {
+        gap: 0;
+        margin-right: -0.75rem;
+    }
+
+    .stage-bar .actions {
+        grid-column: 1 / -1;
+        justify-content: start;
+    }
+
+    .docs {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+    }
+
+    .docs-nav {
+        position: static;
+        max-height: none;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--line);
+    }
+}
+
+@media (max-width: 40rem) {
+    .wide-only,
+    .wordmark small {
+        display: none;
+    }
+
+    .site-header {
+        align-items: baseline;
+    }
+
+    .wordmark {
+        font-size: 1.0625rem;
+        font-stretch: 100%;
+    }
+
+    .site-nav a {
+        font-size: 0.9375rem;
+    }
+
+    .page {
+        padding-top: 6rem;
+    }
+
+    .beside-stage {
+        padding-top: calc(44svh + 6rem);
+    }
+
+    .stage-bar .button {
+        padding-inline: 1rem;
+    }
+
+    .row {
+        align-items: start;
+    }
+
+    .row > .icon {
+        display: none;
+    }
+
+    .runner {
+        aspect-ratio: 4 / 3;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    :root {
+        transition: none !important;
+    }
+}
