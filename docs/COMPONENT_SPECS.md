@@ -717,11 +717,8 @@ new Chart3D(scene, camera, position, config)
 
 **Methods:**
 
-#### `updateData(data)`
-Updates chart data and re-renders.
-
-#### `setChartType(type)`
-Changes chart type ('line', 'bar', 'pie', etc.).
+#### `updateChart(data, chartType)`
+Updates the chart data and re-renders. The optional `chartType` ('line', 'bar', 'pie') changes the chart type.
 
 **Supported Chart Types:**
 - Line
@@ -750,7 +747,7 @@ const chart = new Chart3D(scene, camera, [0, 0, 0], {
 });
 
 // Update data later
-chart.updateData({
+chart.updateChart({
     labels: ['Jun', 'Jul', 'Aug'],
     datasets: [{
         label: 'Revenue',

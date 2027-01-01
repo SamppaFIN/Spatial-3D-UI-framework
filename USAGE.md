@@ -12,8 +12,6 @@
 
 ## Installation
 
-### Option 1: Clone from GitHub
-
 ```bash
 git clone https://github.com/SamppaFIN/Spatial-3D-UI-framework.git
 cd Spatial-3D-UI-framework
@@ -21,18 +19,7 @@ npm install
 npm start
 ```
 
-### Option 2: Direct CDN Usage
-
-No installation required! Use ES6 modules directly:
-
-```html
-<script type="module">
-    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js';
-    import Scene3D from './src/core/Scene3D.js';
-    import Button3D from './src/controls/Button3D.js';
-    // ... your code
-</script>
-```
+There is no build step: the browser loads the ES modules in `src/` directly and gets Three.js from a CDN through an import map.
 
 ## Basic Setup
 
@@ -46,104 +33,139 @@ No installation required! Use ES6 modules directly:
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Spatial UI App</title>
     <style>
-        body {
-            margin: 0;
-            overflow: hidden;
-            font-family: 'Inter', sans-serif;
-        }
-        canvas {
-            display: block;
-        }
+        body { margin: 0; overflow: hidden; }
+        canvas { display: block; }
     </style>
 </head>
 <body>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/",
+            "troika-three-text": "https://cdn.jsdelivr.net/npm/troika-three-text@0.54.0/dist/troika-three-text.esm.js",
+            "troika-three-utils": "https://cdn.jsdelivr.net/npm/troika-three-utils@0.54.0/dist/troika-three-utils.esm.js",
+            "troika-worker-utils": "https://cdn.jsdelivr.net/npm/troika-worker-utils@0.54.0/dist/troika-worker-utils.esm.js",
+            "webgl-sdf-generator": "https://cdn.jsdelivr.net/npm/webgl-sdf-generator@1.1.1/dist/webgl-sdf-generator.mjs",
+            "bidi-js": "https://cdn.jsdelivr.net/npm/bidi-js@1.0.3/dist/bidi.mjs"
+        }
+    }
+    </script>
     <script type="module" src="app.js"></script>
 </body>
 </html>
 ```
 
+The last five entries are needed only by `TextInput3D`.
+
 ### 2. Initialize Scene (app.js)
 
 ```javascript
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js';
-import Scene3D from './src/core/Scene3D.js';
+import { Scene3D } from './src/core/Scene3D.js';
 
-// Create scene
-const scene3D = new Scene3D({
-    container: document.body,
-    enableOrbitControls: true,
-    backgroundColor: 0x0a0a0f
-});
+// Creates a canvas in the container. An existing canvas works too: new Scene3D(canvas)
+const scene3D = new Scene3D({ container: document.body, cameraPosition: [0, 0, 8] });
+const scene = scene3D.getScene();
+const camera = scene3D.getCamera();
+const renderer = scene3D.getRenderer();
 
-// Animation loop
+const controls = []; // Everything that needs update() on each frame
+
 function animate() {
     requestAnimationFrame(animate);
+    controls.forEach(control => control.update());
     scene3D.render();
 }
 animate();
 ```
 
+`Scene3D` also sets up lights, OrbitControls and window resizing. `SpatialEnvironment` is the alternative with a starfield, a grid and WASD movement:
+
+```javascript
+import { SpatialEnvironment } from './src/environments/SpatialEnvironment.js';
+
+const env = new SpatialEnvironment(document.body, { cameraPos: [0, 1.6, 4] });
+env.init();
+env.start(); // Runs its own animation loop; add controls to env.updatables
+```
+
 ## Component Usage
+
+Every control has the same constructor and adds itself to the scene:
+
+```javascript
+new Control3D(scene, camera, [x, y, z], config)
+```
+
+Pass `renderer` in the config and call `update()` on every frame (above: push the control to `controls`).
 
 ### Basic Controls
 
 #### Button3D
 
 ```javascript
-import Button3D from './src/controls/Button3D.js';
+import { Button3D } from './src/controls/Button3D.js';
 
-const button = new Button3D({
+const button = new Button3D(scene, camera, [0, 2, 0], {
+    renderer,
     label: 'Click Me!',
-    position: { x: 0, y: 0, z: 0 },
+    showMeshLabel: true, // Draw the label on the button
     width: 2,
     height: 0.6,
-    onClick: () => {
-        console.log('Button clicked!');
-    }
+    onClick: () => console.log('Button clicked!')
 });
-
-scene3D.add(button.mesh);
-
-// In animation loop
-function animate() {
-    requestAnimationFrame(animate);
-    button.update();
-    scene3D.render();
-}
+controls.push(button);
 ```
+
+A click is reported after the double-click delay (0.5 s), because a double click opens the control's 2D settings panel.
 
 #### Toggle3D
 
 ```javascript
-import Toggle3D from './src/controls/Toggle3D.js';
+import { Toggle3D } from './src/controls/Toggle3D.js';
 
-const toggle = new Toggle3D({
-    position: { x: -2, y: 0, z: 0 },
-    initialState: false,
-    onChange: (isOn) => {
-        console.log('Toggle state:', isOn);
-    }
+const toggle = new Toggle3D(scene, camera, [-3, 2, 0], {
+    renderer,
+    isOn: false,
+    onClick: (control) => console.log('Toggle state:', control.isOn)
 });
-
-scene3D.add(toggle.mesh);
+controls.push(toggle);
 ```
 
 #### Slider3D
 
 ```javascript
-import Slider3D from './src/controls/Slider3D.js';
+import { Slider3D } from './src/controls/Slider3D.js';
 
-const slider = new Slider3D({
-    position: { x: 0, y: -1, z: 0 },
+const slider = new Slider3D(scene, camera, [0, 1, 0], {
+    renderer,
     min: 0,
     max: 100,
+    step: 5,
     value: 50,
-    onChange: (value) => {
-        console.log('Slider value:', value);
-    }
+    onChange: (control, value) => console.log('Slider value:', value),
+    onChangeEnd: (control, value) => console.log('Released at:', value)
 });
+controls.push(slider);
 
-scene3D.add(slider.mesh);
+slider.setValue(75);
+console.log(slider.getValue());
+```
+
+Give `values: ['Low', 'Medium', 'High']` for named steps; the callbacks then get the index as a third argument.
+
+#### TextInput3D
+
+```javascript
+import { TextInput3D } from './src/controls/TextInput3D.js';
+
+const input = new TextInput3D(scene, camera, [3, 2, 0], {
+    renderer,
+    placeholder: 'Your name',
+    maxLength: 20,
+    onSubmit: (control, value) => console.log('Submitted:', value)
+});
+controls.push(input);
 ```
 
 ### Cards & Displays
@@ -151,35 +173,33 @@ scene3D.add(slider.mesh);
 #### VolumetricCard3D
 
 ```javascript
-import VolumetricCard3D from './src/controls/VolumetricCard3D.js';
+import { VolumetricCard3D } from './src/controls/VolumetricCard3D.js';
 
-const card = new VolumetricCard3D({
+const card = new VolumetricCard3D(scene, camera, [4, -1, 0], {
+    renderer,
     title: 'Holographic Display',
-    content: 'This is a volumetric card with depth and glow effects.',
-    position: { x: 2, y: 0, z: 0 },
+    description: 'A card with depth and glow effects.',
     width: 2,
-    height: 1.5
+    height: 2.5
 });
-
-scene3D.add(card.mesh);
+controls.push(card);
 ```
 
 #### RadialMenu3D
 
 ```javascript
-import RadialMenu3D from './src/controls/RadialMenu3D.js';
+import { RadialMenu3D } from './src/controls/RadialMenu3D.js';
 
-const menu = new RadialMenu3D({
-    position: { x: 0, y: 0, z: 0 },
+const menu = new RadialMenu3D(scene, camera, [-4, -1, 0], {
+    renderer,
     items: [
-        { label: 'Option 1', icon: '🏠', action: () => console.log('Option 1') },
-        { label: 'Option 2', icon: '⚙️', action: () => console.log('Option 2') },
-        { label: 'Option 3', icon: '📊', action: () => console.log('Option 3') },
-        { label: 'Option 4', icon: '🎨', action: () => console.log('Option 4') }
-    ]
+        { label: 'Home', icon: '🏠', action: () => console.log('Home') },
+        { label: 'Settings', icon: '⚙️', color: 0x4488ff },
+        { label: 'Charts', icon: '📊' }
+    ],
+    onSelect: (item, index) => console.log(index, item.label)
 });
-
-scene3D.add(menu.mesh);
+controls.push(menu);
 ```
 
 ### Data Visualization
@@ -187,43 +207,36 @@ scene3D.add(menu.mesh);
 #### Chart3D
 
 ```javascript
-import Chart3D from './src/controls/Chart3D.js';
+import { Chart3D } from './src/controls/Chart3D.js';
 
-const chart = new Chart3D({
-    position: { x: 0, y: 0, z: 0 },
-    data: [
-        { label: 'Jan', value: 65 },
-        { label: 'Feb', value: 78 },
-        { label: 'Mar', value: 90 },
-        { label: 'Apr', value: 81 }
-    ],
-    type: 'bar',
-    color: 0x00ffff
+const chart = new Chart3D(scene, camera, [0, -1, 0], {
+    renderer,
+    chartType: 'bar', // 'line', 'bar' or 'pie'
+    data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr'],
+        datasets: [{ label: 'Visitors', data: [65, 78, 90, 81], borderColor: '#00ffff' }]
+    }
 });
+controls.push(chart);
 
-scene3D.add(chart.mesh);
+chart.updateChart({ labels: ['May', 'Jun'], datasets: [{ data: [95, 102] }] });
 ```
 
 #### NetworkGraph3D
 
 ```javascript
-import NetworkGraph3D from './src/controls/NetworkGraph3D.js';
+import { NetworkGraph3D } from './src/controls/NetworkGraph3D.js';
 
-const graph = new NetworkGraph3D({
-    position: { x: 0, y: 0, z: 0 },
-    nodes: [
-        { id: 'A', label: 'Node A' },
-        { id: 'B', label: 'Node B' },
-        { id: 'C', label: 'Node C' }
-    ],
-    edges: [
-        { from: 'A', to: 'B' },
-        { from: 'B', to: 'C' },
-        { from: 'C', to: 'A' }
+const graph = new NetworkGraph3D(scene, camera, [0, -4, 0], {
+    renderer,
+    nodes: [{ id: 'A' }, { id: 'B' }, { id: 'C' }],
+    links: [
+        { source: 'A', target: 'B' },
+        { source: 'B', target: 'C' },
+        { source: 'C', target: 'A' }
     ]
 });
-
-scene3D.add(graph.mesh);
+controls.push(graph);
 ```
 
 ### Advanced Interactions
@@ -231,192 +244,96 @@ scene3D.add(graph.mesh);
 #### KineticSculpture3D
 
 ```javascript
-import KineticSculpture3D from './src/controls/KineticSculpture3D.js';
+import { KineticSculpture3D } from './src/controls/KineticSculpture3D.js';
 
-const sculpture = new KineticSculpture3D({
-    position: { x: 0, y: 0, z: 0 },
-    particleCount: 1000,
-    animationSpeed: 1.0
+const sculpture = new KineticSculpture3D(scene, camera, [0, 4, 0], {
+    renderer,
+    radius: 1,
+    noiseStrength: 0.3
 });
-
-scene3D.add(sculpture.mesh);
-
-// In animation loop
-function animate() {
-    requestAnimationFrame(animate);
-    sculpture.update();
-    scene3D.render();
-}
+controls.push(sculpture);
 ```
+
+The full list of controls and their properties is in [Component Specs](./docs/COMPONENT_SPECS.md).
 
 ## Advanced Features
 
 ### Camera Control
 
 ```javascript
-// Enable orbit controls
-const scene3D = new Scene3D({
-    container: document.body,
-    enableOrbitControls: true
-});
+// OrbitControls instance, for example to limit zooming
+scene3D.getControls().maxDistance = 20;
 
-// Animate camera to position
-scene3D.animateCameraTo(
-    new THREE.Vector3(5, 3, 5),  // target position
-    new THREE.Vector3(0, 0, 0),  // look at
-    2000                          // duration in ms
-);
+// Fly the camera to a control
+button.focusCamera();
 ```
+
+Double-clicking empty space returns the camera to its starting position.
 
 ### Event Handling
 
 ```javascript
-// Mouse events
-button.mesh.addEventListener('click', () => {
-    console.log('Clicked!');
-});
-
-// Custom events
-button.on('hover', () => {
-    console.log('Hovering!');
-});
+button.on('click', () => console.log('Clicked!'));
+button.on('hover', () => console.log('Hovering!'));
+button.on('hover-leave', () => console.log('Hover ended'));
+button.on('change', ({ key, value }) => console.log(key, 'is now', value));
 ```
 
-### Theming
+### State
 
 ```javascript
-// Set global theme colors
-const theme = {
-    primary: 0x667eea,
-    secondary: 0x764ba2,
-    accent: 0x00ffff,
-    background: 0x0a0a0f
-};
-
-// Apply to components
-const button = new Button3D({
-    label: 'Themed Button',
-    color: theme.primary
-});
+button.set('label', 'New text');
+console.log(button.get('label'));
 ```
+
+### AI Providers
+
+```javascript
+import { AIService } from './src/ai/AIService.js';
+
+const ai = new AIService({ provider: 'local' }); // Ollama on this computer
+ai.isAvailable().then(available => console.log('AI available:', available));
+```
+
+`provider` is `'openai'`, `'anthropic'` or `'local'`. The first two need an `apiKey`. A key in browser code is visible to everyone who opens the page, so use one only on your own computer.
 
 ## Best Practices
 
-### 1. Performance Optimization
+### Memory Management
 
 ```javascript
-// Limit update calls
-const controls = [button1, button2, slider1];
-
-function animate() {
-    requestAnimationFrame(animate);
-    
-    // Update only active controls
-    controls.forEach(control => {
-        if (control.needsUpdate) {
-            control.update();
-        }
-    });
-    
-    scene3D.render();
-}
+// Remove a control when it is no longer needed
+controls.splice(controls.indexOf(button), 1);
+button.dispose();
 ```
 
-### 2. Memory Management
+### Accessibility
 
-```javascript
-// Dispose of components when done
-function cleanup() {
-    button.dispose();
-    slider.dispose();
-    chart.dispose();
-    scene3D.dispose();
-}
-
-// Call on page unload
-window.addEventListener('beforeunload', cleanup);
-```
-
-### 3. Responsive Design
-
-```javascript
-// Handle window resize
-window.addEventListener('resize', () => {
-    scene3D.handleResize();
-});
-```
-
-### 4. Accessibility
-
-```javascript
-// Add ARIA labels
-const button = new Button3D({
-    label: 'Submit',
-    ariaLabel: 'Submit form',
-    role: 'button'
-});
-
-// Keyboard navigation
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-        button.click();
-    }
-});
-```
+The controls are drawn on a canvas, so screen readers and the Tab key do not reach them. Offer important actions as normal HTML elements too; see the [Accessibility Guide](https://samppafin.github.io/Spatial-3D-UI-framework/showcase/docs/accessibility.html).
 
 ## Troubleshooting
 
 ### Components Not Rendering
 
-**Problem:** Components don't appear in the scene.
+- Pass `scene` and `camera` as the first two constructor arguments and the position as an array.
+- Check that the camera sees the control: `console.log(camera.position, button.group.position)`.
 
-**Solution:**
-```javascript
-// Ensure you're adding to the scene
-scene3D.add(button.mesh);
+### Components Do Not Animate
 
-// Check camera position
-console.log(scene3D.camera.position);
-
-// Verify component position
-console.log(button.mesh.position);
-```
-
-### Performance Issues
-
-**Problem:** Low frame rate with many components.
-
-**Solution:**
-```javascript
-// Use instancing for repeated elements
-// Limit particle counts
-// Reduce shadow quality
-const scene3D = new Scene3D({
-    enableShadows: false,  // Disable shadows
-    antialias: false       // Disable antialiasing
-});
-```
+Call `control.update()` on every frame.
 
 ### Import Errors
 
-**Problem:** Module import fails.
-
-**Solution:**
 ```javascript
-// Use correct relative paths
-import Button3D from './src/controls/Button3D.js';  // ✓
-import Button3D from 'src/controls/Button3D.js';    // ✗
-
-// Ensure .js extension
-import Button3D from './src/controls/Button3D';     // ✗
+import { Button3D } from './src/controls/Button3D.js'; // ✓ named import, relative path, .js extension
 ```
+
+`Failed to resolve module specifier "three"` means that the page has no import map, or that the map comes after a module script.
 
 ## Examples
 
-Check out our comprehensive examples:
-
-- **[Component Playground](https://samppafin.github.io/Spatial-3D-UI-framework/showcase/demos/component-playground.html)** - All 25 components
-- **[Narrative Demos](https://samppafin.github.io/Spatial-3D-UI-framework/showcase/demos/narrative-demos.html)** - 10 themed experiences
+- **[Component Playground](https://samppafin.github.io/Spatial-3D-UI-framework/showcase/demos/component-playground.html)** - Every component on one page
+- **[Narrative Demos](https://samppafin.github.io/Spatial-3D-UI-framework/showcase/demos/narrative-demos.html)** - Themed experiences
 - **[API Documentation](https://samppafin.github.io/Spatial-3D-UI-framework/showcase/docs/api-reference.html)** - Complete API reference
 
 ## Support

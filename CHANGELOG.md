@@ -5,6 +5,32 @@ All notable changes to the Spatial UI 3D Framework will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2027-01-01
+
+### Changed
+- Three.js 0.160 → 0.188 and troika-three-text 0.54 in the library and on all pages
+- `AIService` uses current OpenAI, Anthropic and Ollama models and APIs
+- `RadialMenu3D` `onSelect` also gets the item's index
+- CI runs on Node.js 22 and 24
+- USAGE.md rewritten to match the actual API
+
+### Added
+- `Slider3D`: `getValue()` and `onChangeEnd`
+- `Modal3D.setTitle()` and `setContent()`, `TimeRibbon3D.setTime()`, `AIPortal3D.setTheme()`, `HapticHorizon3D.pulse()`, `NetworkGraph3D.refresh()`, `FlowFieldController3D.setFlowSpeed()`
+- Headings in `MarkdownRenderer`
+- Browser tests for every page, every component and pointer input
+
+### Fixed
+- Sliders can be dragged and modals and text inputs clicked in `Scene3D`, also by touch
+- Taps click controls in `SpatialEnvironment`
+- `Slider3D` calls `onChange`; `Toggle3D` callbacks see the new state; `onClick` runs only once per click
+- Edit mode works with the current `TransformControls`
+- `Button3D` label (`showMeshLabel: true`) is no longer flattened, and `setLabel()` replaces the old text
+- `TextInput3D` honours `maxLength`
+- Hover glow of the mathematical bodies, and the `FlowFieldController3D` shader
+- Pages that called missing methods, used wrong config keys or never updated their controls
+- Broken internal links
+
 ## [1.1.0] - 2026-02-16
 
 ### 📚 Documentation Overhaul

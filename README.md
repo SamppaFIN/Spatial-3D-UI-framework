@@ -24,7 +24,7 @@ Spatial UI 3D is a comprehensive framework for building stunning 3D user interfa
 spatial-ui-3d/
 ├── src/
 │   ├── core/                    # 🧠 Framework foundation
-│   │   ├── BaseControl3D.js     # Base class for ALL controls (1126 lines)
+│   │   ├── BaseControl3D.js     # Base class for ALL controls
 │   │   ├── Scene3D.js           # Scene, camera, renderer, lights setup
 │   │   ├── ControlRegistry.js   # Singleton registry for all controls
 │   │   ├── RoomManager.js       # Environment/room switching
@@ -89,7 +89,7 @@ spatial-ui-3d/
 │   │   └── AudioHaptics.js      # Sound/haptic feedback
 │   │
 │   ├── ai/                      # 🧠 AI integration
-│   │   ├── AIService.js         # OpenAI API connector
+│   │   ├── AIService.js         # OpenAI, Anthropic and Ollama connector
 │   │   └── SemanticGhost.js     # Semantic visualization
 │   │
 │   ├── game/                    # 🎮 Game modules
@@ -112,8 +112,8 @@ spatial-ui-3d/
 │   ├── DEMO_REDESIGN_PLAN.md    # Demo redesign notes
 │   └── MVP_PLAN.md              # MVP plan
 │
-├── tests/                       # 🧪 Playwright tests
-├── package.json                 # npm config (http-server only)
+├── tests/                       # 🧪 Vitest unit tests and Playwright browser tests
+├── package.json                 # npm config (dev server, tests)
 ├── USAGE.md                     # Usage guide with code examples
 ├── CONTRIBUTING.md              # Contribution guidelines
 ├── CHANGELOG.md                 # Version history
@@ -124,7 +124,7 @@ spatial-ui-3d/
 
 #### 1. BaseControl3D — The Blueprint (Most Important File)
 
-**File:** `src/core/BaseControl3D.js` (1126 lines)
+**File:** `src/core/BaseControl3D.js`
 
 Every interactive component inherits from `BaseControl3D`. It provides:
 
@@ -168,7 +168,7 @@ dispose() {
 
 #### 2. Scene3D — Scene Setup
 
-**File:** `src/core/Scene3D.js` (108 lines)
+**File:** `src/core/Scene3D.js`
 
 Creates a complete Three.js environment:
 - `THREE.PerspectiveCamera` (55° FOV)
@@ -333,7 +333,7 @@ roomManager.update();                  // Call in animation loop
 
 | Module | File | Description |
 |--------|------|-------------|
-| AIService | `src/ai/AIService.js` | OpenAI API connector for label generation |
+| AIService | `src/ai/AIService.js` | OpenAI, Anthropic and Ollama connector for text generation |
 | SemanticGhost | `src/ai/SemanticGhost.js` | Semantic data visualization entity |
 
 ### ⚡ Step-by-Step: Creating a New Component
@@ -419,19 +419,26 @@ When building with this framework, follow these principles:
 
 ### 📐 Common Import Map
 
-```javascript
-// Three.js (CDN — no npm needed)
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js';
+The import map is required: the files in `src/` import `three` by name. The last five entries are needed only by `TextInput3D`.
 
-// OR if using importmap:
-// <script type="importmap">
-// {
-//   "imports": {
-//     "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
-//     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
-//   }
-// }
-// </script>
+```html
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/",
+        "troika-three-text": "https://cdn.jsdelivr.net/npm/troika-three-text@0.54.0/dist/troika-three-text.esm.js",
+        "troika-three-utils": "https://cdn.jsdelivr.net/npm/troika-three-utils@0.54.0/dist/troika-three-utils.esm.js",
+        "troika-worker-utils": "https://cdn.jsdelivr.net/npm/troika-worker-utils@0.54.0/dist/troika-worker-utils.esm.js",
+        "webgl-sdf-generator": "https://cdn.jsdelivr.net/npm/webgl-sdf-generator@1.1.1/dist/webgl-sdf-generator.mjs",
+        "bidi-js": "https://cdn.jsdelivr.net/npm/bidi-js@1.0.3/dist/bidi.mjs"
+    }
+}
+</script>
+```
+
+```javascript
+import * as THREE from 'three';
 
 // Core
 import { Scene3D } from './src/core/Scene3D.js';
@@ -499,6 +506,7 @@ import { Chart3D } from './src/controls/Chart3D.js';
         // 3. Create components
         const button = new Button3D(scene, camera, [0, 1, 0], {
             label: 'Hello World!',
+            showMeshLabel: true,
             width: 2.5,
             height: 1.0,
             mode: 0,
@@ -697,6 +705,7 @@ Visit `http://localhost:3002` to see the showcase.
 
         const button = new Button3D(scene, camera, [0, 0, 0], {
             label: 'Click Me!',
+            showMeshLabel: true,
             renderer: renderer,
             onClick: () => console.log('Button clicked!')
         });
@@ -741,24 +750,27 @@ All component demos include an automatic mobile controls toggle for viewports �
 
 ## 🧪 Testing
 
-The project uses Playwright for automated browser testing:
+Vitest runs the unit tests and Playwright the browser tests (Node.js 22.22, 24.15 or newer):
 
 ```bash
-# Install test dependencies
-npm install -D @playwright/test
+npm install
 npx playwright install chromium
 
-# Run all tests
+# Unit tests
+npm test
+
+# Browser tests
 npx playwright test
 
-# Run only mobile tests
+# Only the mobile browser
 npx playwright test --project "Mobile Chrome"
 ```
 
-Tests verify:
-- **No console errors** on page load for all demo pages
-- **No 404 errors** for CSS, JS, and other resources
-- **Mobile toggle functionality** on mobile viewports
+The browser tests verify that:
+- every HTML page loads and its controls respond without errors
+- every component can be created, updated and removed
+- clicks, taps and drags reach the controls
+- the mobile controls toggle works on small screens
 
 ## 🤝 Contributing
 

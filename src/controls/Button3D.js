@@ -559,37 +559,40 @@ export class Button3D extends BaseControl3D {
     }
 
     createMeshLabel() {
+        // Remove old label if exists
+        if (this.labelMesh) {
+            this.group.remove(this.labelMesh);
+            this.labelMesh.geometry.dispose();
+            this.labelMesh.material.map.dispose();
+            this.labelMesh.material.dispose();
+            this.labelMesh = null;
+        }
         if (!this.label) return;
 
+        // The canvas has the same proportions as the plane, so the text is not stretched
+        const planeWidth = this.width * 0.8;
+        const planeHeight = this.height * 0.5;
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
-        const resolution = 512;
-        canvas.width = resolution;
-        canvas.height = resolution;
+        canvas.width = 1024;
+        canvas.height = Math.round(canvas.width * planeHeight / planeWidth);
 
-        // High DPI scaling
-        const pixelRatio = Math.min(window.devicePixelRatio, 2);
-        const scaledResolution = resolution * pixelRatio;
-        canvas.width = scaledResolution;
-        canvas.height = scaledResolution;
-        ctx.scale(pixelRatio, pixelRatio);
-
-        // Draw label with a modern font and glow
+        // Draw label with a modern font and glow, shrunk to fit if it is long
+        const setFontSize = size => { ctx.font = `bold ${size}px "Inter", Arial, sans-serif`; };
+        const fontSize = canvas.height * 0.7;
+        setFontSize(fontSize);
+        setFontSize(fontSize * Math.min(1, canvas.width * 0.95 / ctx.measureText(this.label).width));
         ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
-        ctx.shadowBlur = 15;
+        ctx.shadowBlur = canvas.height * 0.08;
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = `bold ${resolution * 0.16}px "Inter", Arial, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(this.label, resolution / 2, resolution / 2);
+        ctx.fillText(this.label, canvas.width / 2, canvas.height / 2);
 
         const texture = new THREE.CanvasTexture(canvas);
         texture.needsUpdate = true;
 
-        const labelGeometry = new THREE.PlaneGeometry(
-            this.width * 0.8,
-            this.height * 0.5
-        );
+        const labelGeometry = new THREE.PlaneGeometry(planeWidth, planeHeight);
         const labelMaterial = new THREE.MeshBasicMaterial({
             map: texture,
             transparent: true,

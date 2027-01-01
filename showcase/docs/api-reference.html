@@ -455,9 +455,9 @@ modal.close();</code></pre>
                         <p>Spatial pie menu with Z-pop effect on hover.</p>
                         <div class="code-block">
                             <pre><code>new RadialMenu3D(scene, camera, [0, 0, 0], {
-    items: ['Option 1', 'Option 2', 'Option 3'],
+    items: [{ label: 'Option 1' }, { label: 'Option 2' }, { label: 'Option 3' }],
     radius: 3.0,
-    onSelect: (item) => console.log(item)
+    onSelect: (item, index) => console.log(item)
 })</code></pre>
                         </div>
 
@@ -466,8 +466,8 @@ modal.close();</code></pre>
                         <div class="code-block">
                             <pre><code>new MagneticCard3D(scene, camera, [0, 0, 0], {
     width: 4.0, height: 2.5,
-    parallaxLayers: [{ mesh: background, depth: 0.1 }],
-    damping: 0.1
+    title: 'Card', description: 'Tilts towards the pointer',
+    maxTilt: 0.3
 })</code></pre>
                         </div>
 
@@ -485,7 +485,7 @@ modal.close();</code></pre>
                         <div class="code-block">
                             <pre><code>new VolumetricCard3D(scene, camera, [0, 0, 0], {
     width: 3.0, height: 4.0,
-    contentModel: gltfModel
+    modelObject: gltfModel
 })</code></pre>
                         </div>
 
@@ -668,7 +668,7 @@ const editToggle = new Toggle3D(scene, camera, [0, 0, 0], {
                     <h3>Resources</h3>
                     <ul class="footer-links">
                         <li><a href="../index.html#demos">Demos</a></li>
-                        <li><a href="../examples/index.html">Examples</a></li>
+                        <li><a href="../demos/component-playground.html">Examples</a></li>
                         <li><a href="https://github.com/SamppaFIN/Spatial-3D-UI-framework" target="_blank">GitHub</a>
                         </li>
                     </ul>

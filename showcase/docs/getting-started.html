@@ -154,7 +154,7 @@
                     <ul>
                         <li><a href="./api-reference.html">API Reference</a></li>
                         <li><a href="../components/index.html">Components</a></li>
-                        <li><a href="../examples/index.html">Examples</a></li>
+                        <li><a href="../demos/component-playground.html">Examples</a></li>
                         <li><a href="../playground/index.html">Playground</a></li>
                     </ul>
                 </aside>
@@ -201,7 +201,7 @@ npm start</code></pre>
     &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
     &lt;title&gt;My Spatial UI App&lt;/title&gt;
     &lt;style&gt;
-        body { margin: 0; overflow: hidden; }
+        body { margin: 0; overflow: hidden; color: #fff; }
         #canvas { width: 100vw; height: 100vh; display: block; }
     &lt;/style&gt;
 &lt;/head&gt;
@@ -261,6 +261,7 @@ ControlRegistry.setOrbitControls(orbitControls);
 // Create a 3D button
 const button = new Button3D(scene, camera, [0, 0, 0], {
     label: 'Click Me!',
+    showMeshLabel: true,
     width: 2.5,
     height: 1.0,
     mode: 0,
@@ -368,6 +369,7 @@ ControlRegistry.setOrbitControls(scene3D.getControls());
 // Create a button
 const saveButton = new Button3D(scene, camera, [-3, 0, 0], {
     label: 'Save',
+    showMeshLabel: true,
     width: 2.0,
     height: 0.8,
     renderer: renderer,
@@ -559,7 +561,7 @@ const editToggle = new Toggle3D(scene, camera, [0, -3, 0], {
                         </p>
                         <ul style="padding-left: 2rem; color: rgba(255, 255, 255, 0.8);">
                             <li>Check the <a href="./api-reference.html">API Reference</a></li>
-                            <li>Browse <a href="../examples/index.html">Examples</a></li>
+                            <li>Browse <a href="../demos/component-playground.html">Examples</a></li>
                             <li>Visit <a href="https://github.com/SamppaFIN/Spatial-3D-UI-framework/discussions"
                                     target="_blank">GitHub
                                     Discussions</a></li>
@@ -597,7 +599,7 @@ const editToggle = new Toggle3D(scene, camera, [0, -3, 0], {
                     <h3>Resources</h3>
                     <ul class="footer-links">
                         <li><a href="../index.html#demos">Demos</a></li>
-                        <li><a href="../examples/index.html">Examples</a></li>
+                        <li><a href="../demos/component-playground.html">Examples</a></li>
                         <li><a href="https://github.com/SamppaFIN/Spatial-3D-UI-framework" target="_blank">GitHub</a>
                         </li>
                     </ul>
