@@ -41,9 +41,18 @@
     </div>
     <canvas id="canvas"></canvas>
 
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+        }
+    }
+    </script>
+
     <script type="module">
-        import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
-        import Scene3D from './src/core/Scene3D.js';
+        import * as THREE from 'three';
+        import { Scene3D } from './src/core/Scene3D.js';
         import { ChronoLens3D } from './src/controls/ChronoLens3D.js';
 
         const canvas = document.querySelector('#canvas');
@@ -78,11 +87,11 @@
             height: 2.5,
             renderer: renderer // Pass renderer explicitly
         });
-        scene3D.add(lens.group);
+        scene3D.scene.add(lens.group);
 
         // Surrounding Objects
         const objectGroup = new THREE.Group();
-        scene3D.add(objectGroup);
+        scene3D.scene.add(objectGroup);
 
         const geoms = [
             new THREE.BoxGeometry(1, 1, 1),

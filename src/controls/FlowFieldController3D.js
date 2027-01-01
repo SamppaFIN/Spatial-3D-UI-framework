@@ -39,6 +39,7 @@ export class FlowFieldController3D extends BaseControl3D {
         this.velocityVariable = null;
         this.particles = null;
         this.time = 0;
+        this.flowSpeed = 1;
 
         // Only initialize if renderer is available
         if (this.renderer) {
@@ -113,8 +114,8 @@ export class FlowFieldController3D extends BaseControl3D {
         this.velocityVariable.material.uniforms.time = { value: 0.0 };
         this.velocityVariable.material.uniforms.delta = { value: 0.0 };
         this.velocityVariable.material.uniforms.preset = { value: this.getPresetValue() };
-        // this.velocityVariable.material.uniforms.attractorCount = { value: 0 };
-        // this.velocityVariable.material.uniforms.attractors = { value: new Float32Array(40) };
+        this.velocityVariable.material.uniforms.attractorCount = { value: 0 };
+        this.velocityVariable.material.uniforms.attractors = { value: new Float32Array(40) };
 
         // Initialize
         const error = this.gpuCompute.init();
@@ -193,7 +194,8 @@ export class FlowFieldController3D extends BaseControl3D {
             uniform float time;
             uniform float delta;
             uniform int preset;
-            // Attractors removed for debugging
+            uniform int attractorCount;
+            uniform vec4 attractors[10]; // xyz = position, w = strength (negative repels)
 
             vec3 vortexField(vec3 p) {
                 float angle = atan(p.z, p.x);
@@ -243,8 +245,13 @@ export class FlowFieldController3D extends BaseControl3D {
                     flowForce = turbulenceField(position * 0.1);
                 }
                 
-                // Attractors loop removed for debugging
                 vec3 attractorForce = vec3(0.0);
+                for (int i = 0; i < 10; i++) {
+                    if (i >= attractorCount) break;
+                    vec3 toAttractor = attractors[i].xyz - position;
+                    float dist = length(toAttractor);
+                    attractorForce += toAttractor / max(dist, 0.01) * attractors[i].w * 20.0 / (1.0 + dist);
+                }
                 
                 // Apply forces
                 velocity += flowForce * 0.5 * delta;
@@ -315,8 +322,6 @@ export class FlowFieldController3D extends BaseControl3D {
             uniform sampler2D textureVelocity;
             uniform float particleSize;
 
-            attribute vec2 uv;
-
             varying vec3 vColor;
             varying float vSpeed;
 
@@ -336,7 +341,7 @@ export class FlowFieldController3D extends BaseControl3D {
                 vColor = mix(colorLow, colorHigh, clamp(speed / 2.0, 0.0, 1.0));
                 
                 vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-                gl_PointSize = particleSize * (300.0 / -mvPosition.z);
+                gl_PointSize = particleSize * (60.0 / -mvPosition.z);
                 gl_Position = projectionMatrix * mvPosition;
             }
         `;
@@ -448,11 +453,19 @@ export class FlowFieldController3D extends BaseControl3D {
     }
 
     /**
+     * Set simulation speed (1 = normal, 0 = stopped)
+     */
+    setFlowSpeed(speed) {
+        this.flowSpeed = speed;
+    }
+
+    /**
      * Update method called each frame
      */
     update(delta = 0.016) {
         if (!this.gpuCompute || !this.particles) return;
 
+        delta *= this.flowSpeed;
         this.time += delta;
 
         // Update uniforms

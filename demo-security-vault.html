@@ -72,9 +72,18 @@
     </div>
     <div id="status-display">STATUS: LOCKED</div>
 
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+        }
+    }
+    </script>
+
     <script type="module">
-        import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
-        import Scene3D from './src/core/Scene3D.js';
+        import * as THREE from 'three';
+        import { Scene3D } from './src/core/Scene3D.js';
         import { RadialMenu3D } from './src/controls/RadialMenu3D.js';
         import { VolumetricCard3D } from './src/controls/VolumetricCard3D.js';
         import { StarfieldBackground } from './src/environments/StarfieldBackground.js';
@@ -216,7 +225,7 @@
         // 5. Interaction Loop
         function animate() {
             requestAnimationFrame(animate);
-            starfield.update();
+            starfield.update(performance.now() * 0.001);
             dial.updateVisuals(); // Manual update for now if simplest
             card.update();
             scene3D.render();

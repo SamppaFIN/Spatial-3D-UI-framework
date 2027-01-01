@@ -129,8 +129,8 @@
     <script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
         }
     }
     </script>
@@ -226,13 +226,13 @@
         const PATIENT_INFO_Z = -2;
 
         const patientInfo = new TextDisplay3D(scene, camera, [PATIENT_INFO_X, 2.5, PATIENT_INFO_Z], {
-            content: `# 👤 Patient Information\\n\\n**Name:** ${patientData.name}\\n**Age:** ${patientData.age}\\n**ID:** ${patientData.id}\\n\\n**Status:** Stable\\n**Room:** 302-B`,
+            content: `# 👤 Patient Information\n\n**Name:** ${patientData.name}\n**Age:** ${patientData.age}\n**ID:** ${patientData.id}\n\n**Status:** Stable\n**Room:** 302-B`,
             width: 4.0,
             height: 3.5,
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Patient Info** 👤\\n\\nPatient details',
+                content: '**Patient Info** 👤\n\nPatient details',
                 position: 'right',
                 offset: [2.5, 0, 0]
             }
@@ -247,23 +247,23 @@
                 {
                     title: '📋 Medical History',
                     contentHeight: 2.5,
-                    content: `# Medical History\\n\\n- Hypertension (controlled)\\n- Type 2 Diabetes\\n- No known allergies\\n\\n*Last updated: Today*`
+                    content: `# Medical History\n\n- Hypertension (controlled)\n- Type 2 Diabetes\n- No known allergies\n\n*Last updated: Today*`
                 },
                 {
                     title: '💊 Medications',
                     contentHeight: 2.5,
-                    content: `# Current Medications\\n\\n- Metformin 500mg (2x daily)\\n- Lisinopril 10mg (1x daily)\\n- Aspirin 81mg (1x daily)\\n\\n*Next dose: 14:00*`
+                    content: `# Current Medications\n\n- Metformin 500mg (2x daily)\n- Lisinopril 10mg (1x daily)\n- Aspirin 81mg (1x daily)\n\n*Next dose: 14:00*`
                 },
                 {
                     title: '📝 Notes',
                     contentHeight: 2.5,
-                    content: `# Clinical Notes\\n\\n- Admitted: Jan 18, 2026\\n- Reason: Routine checkup\\n- Expected discharge: Jan 21\\n\\n*Stable condition*`
+                    content: `# Clinical Notes\n\n- Admitted: Jan 18, 2026\n- Reason: Routine checkup\n- Expected discharge: Jan 21\n\n*Stable condition*`
                 }
             ],
             openItems: [],
             renderer: renderer,
             tooltip: {
-                content: '**History** 📋\\n\\nPatient history',
+                content: '**History** 📋\n\nPatient history',
                 position: 'right',
                 offset: [2.5, 0, 0]
             }
@@ -276,52 +276,52 @@
         const VITALS_Z = 0;
 
         const heartRateDisplay = new TextDisplay3D(scene, camera, [VITALS_X - 4, 2.5, VITALS_Z], {
-            content: `# ❤️ Heart Rate\\n\\n## ${patientData.heartRate.current} BPM\\n\\n*Normal: 60-100 BPM*`,
+            content: `# ❤️ Heart Rate\n\n## ${patientData.heartRate.current} BPM\n\n*Normal: 60-100 BPM*`,
             width: 3.0,
             height: 2.0,
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Heart Rate** ❤️\\n\\nBeats per minute',
+                content: '**Heart Rate** ❤️\n\nBeats per minute',
                 position: 'top',
                 offset: [0, 1.5, 0]
             }
         });
 
         const bloodPressureDisplay = new TextDisplay3D(scene, camera, [VITALS_X + 4, 2.5, VITALS_Z], {
-            content: `# 🩸 Blood Pressure\\n\\n## ${patientData.bloodPressure.systolic}/${patientData.bloodPressure.diastolic}\\n\\n*Normal: 90-140/60-90*`,
+            content: `# 🩸 Blood Pressure\n\n## ${patientData.bloodPressure.systolic}/${patientData.bloodPressure.diastolic}\n\n*Normal: 90-140/60-90*`,
             width: 3.0,
             height: 2.0,
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Blood Pressure** 🩸\\n\\nSystolic/Diastolic',
+                content: '**Blood Pressure** 🩸\n\nSystolic/Diastolic',
                 position: 'top',
                 offset: [0, 1.5, 0]
             }
         });
 
         const temperatureDisplay = new TextDisplay3D(scene, camera, [VITALS_X - 4, 0, VITALS_Z], {
-            content: `# 🌡️ Temperature\\n\\n## ${patientData.temperature.current}°C\\n\\n*Normal: 36.1-37.2°C*`,
+            content: `# 🌡️ Temperature\n\n## ${patientData.temperature.current}°C\n\n*Normal: 36.1-37.2°C*`,
             width: 3.0,
             height: 2.0,
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Temperature** 🌡️\\n\\nBody temperature',
+                content: '**Temperature** 🌡️\n\nBody temperature',
                 position: 'top',
                 offset: [0, 1.5, 0]
             }
         });
 
         const oxygenDisplay = new TextDisplay3D(scene, camera, [VITALS_X + 4, 0, VITALS_Z], {
-            content: `# 💨 SpO2\\n\\n## ${patientData.oxygenSaturation.current}%\\n\\n*Normal: 95-100%*`,
+            content: `# 💨 SpO2\n\n## ${patientData.oxygenSaturation.current}%\n\n*Normal: 95-100%*`,
             width: 3.0,
             height: 2.0,
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Oxygen Saturation** 💨\\n\\nBlood oxygen level',
+                content: '**Oxygen Saturation** 💨\n\nBlood oxygen level',
                 position: 'top',
                 offset: [0, 1.5, 0]
             }
@@ -350,7 +350,7 @@
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Heart Rate Trend** ❤️\\n\\nLast 20 readings',
+                content: '**Heart Rate Trend** ❤️\n\nLast 20 readings',
                 position: 'left',
                 offset: [-2.5, 0, 0]
             }
@@ -373,7 +373,7 @@
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Temperature Trend** 🌡️\\n\\nLast 20 readings',
+                content: '**Temperature Trend** 🌡️\n\nLast 20 readings',
                 position: 'left',
                 offset: [-2.5, 0, 0]
             }
@@ -395,7 +395,7 @@
             offColor: 0x666666,
             renderer: renderer,
             tooltip: {
-                content: '**Monitoring** 📊\\n\\nToggle vital signs monitoring',
+                content: '**Monitoring** 📊\n\nToggle vital signs monitoring',
                 position: 'top',
                 offset: [0, 1.0, 0]
             }
@@ -411,7 +411,7 @@
             offColor: 0x666666,
             renderer: renderer,
             tooltip: {
-                content: '**Alarms** 🔔\\n\\nToggle critical alerts',
+                content: '**Alarms** 🔔\n\nToggle critical alerts',
                 position: 'top',
                 offset: [0, 1.0, 0]
             }
@@ -426,7 +426,7 @@
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Dosage** 💊\\n\\nAdjust medication dosage',
+                content: '**Dosage** 💊\n\nAdjust medication dosage',
                 position: 'top',
                 offset: [0, 1.0, 0]
             }
@@ -442,7 +442,7 @@
             offColor: 0x666666,
             renderer: renderer,
             tooltip: {
-                content: '**Edit Mode** ✏️\\n\\nRearrange monitors',
+                content: '**Edit Mode** ✏️\n\nRearrange monitors',
                 position: 'top',
                 offset: [0, 1.0, 0]
             },
@@ -514,20 +514,13 @@
                 updateVitalSigns();
 
                 // Update displays
-                heartRateDisplay.setContent(`# ❤️ Heart Rate\\n\\n## ${patientData.heartRate.current} BPM\\n\\n*Normal: 60-100 BPM*`);
-                temperatureDisplay.setContent(`# 🌡️ Temperature\\n\\n## ${patientData.temperature.current}°C\\n\\n*Normal: 36.1-37.2°C*`);
-                oxygenDisplay.setContent(`# 💨 SpO2\\n\\n## ${patientData.oxygenSaturation.current}%\\n\\n*Normal: 95-100%*`);
+                heartRateDisplay.setContent(`# ❤️ Heart Rate\n\n## ${patientData.heartRate.current} BPM\n\n*Normal: 60-100 BPM*`);
+                temperatureDisplay.setContent(`# 🌡️ Temperature\n\n## ${patientData.temperature.current}°C\n\n*Normal: 36.1-37.2°C*`);
+                oxygenDisplay.setContent(`# 💨 SpO2\n\n## ${patientData.oxygenSaturation.current}%\n\n*Normal: 95-100%*`);
 
                 // Update charts
-                if (heartRateChart.chart) {
-                    heartRateChart.chart.data.datasets[0].data = patientData.heartRate.trend;
-                    heartRateChart.chart.update('none');
-                }
-
-                if (temperatureChart.chart) {
-                    temperatureChart.chart.data.datasets[0].data = patientData.temperature.trend;
-                    temperatureChart.chart.update('none');
-                }
+                heartRateChart.updateChart();
+                temperatureChart.updateChart();
             }
         }, 2000);
 

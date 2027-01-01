@@ -218,8 +218,8 @@
     <script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
         }
     }
     </script>
@@ -330,7 +330,7 @@
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.shadowMap.type = THREE.PCFShadowMap;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         document.getElementById('canvas-container').appendChild(renderer.domElement);
 
@@ -442,7 +442,7 @@
         camera.lookAt(0, 0, 0);
 
         // Animation Vars
-        const clock = new THREE.Clock();
+        const timer = new THREE.Timer();
 
         // Navigation Logic
         function updateUI(index) {
@@ -532,7 +532,8 @@
         function animate() {
             requestAnimationFrame(animate);
 
-            const delta = clock.getDelta();
+            timer.update();
+            const delta = timer.getDelta();
 
             // Camera smoothing
             camera.position.lerp(targetCamPos, 0.03);

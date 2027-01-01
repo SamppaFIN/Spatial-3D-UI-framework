@@ -52,8 +52,8 @@
     <script type="importmap">
         {
             "imports": {
-                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+                "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
             }
         }
     </script>
@@ -134,9 +134,7 @@
                 ribbon.setTime(v);
                 // Dynamically update portal theme
                 if (v > 80) gate.setTheme('cyber');
-                else if (v < 20) gate.setTheme('nature'); // nature theme doesn't exist? it uses 'forest' maybe? 
-                // checking AIPortal themes: 'cosmic', 'cyber', 'energy', 'void'. 
-                // Let's stick to valid ones.
+                else if (v < 20) gate.setTheme('void');
                 else gate.setTheme('cosmic');
             }
         });

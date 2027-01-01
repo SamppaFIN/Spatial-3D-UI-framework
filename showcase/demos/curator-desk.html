@@ -125,8 +125,8 @@
     <script type="importmap">
         {
             "imports": {
-                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+                "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
             }
         }
     </script>
@@ -140,6 +140,7 @@
 
     <script type="module">
         import * as THREE from 'three';
+        import TWEEN from 'https://cdn.jsdelivr.net/npm/@tweenjs/tween.js@25.0.0/dist/tween.esm.js';
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         import { SpatialEnvironment } from '../../src/environments/SpatialEnvironment.js';
 
@@ -388,7 +389,6 @@ Automatically adapts to device orientation.
         }
 
         window.addEventListener('resize', () => {
-            env.onWindowResize();
             updateLayout();
         });
         updateLayout(); // Initial call
@@ -471,7 +471,7 @@ Automatically adapts to device orientation.
         // Hook into internal loop or use TWEEN.update
         // Adding custom update to env.updatables
         env.updatables.push({
-            update: (time) => {
+            update: (delta, time) => {
                 controls.update(); // Damping
                 TWEEN.update(); // Animations
 

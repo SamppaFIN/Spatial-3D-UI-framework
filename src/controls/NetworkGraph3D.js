@@ -72,8 +72,9 @@ export class NetworkGraph3D extends BaseControl3D {
     }
 
     initPhysics() {
-        // Initialize positions randomly within a sphere
-        this.nodePositions = this.nodes.map(() => {
+        // Use given positions (node.x/y/z), otherwise random within a sphere
+        this.nodePositions = this.nodes.map((node) => {
+            if (node.x !== undefined) return new THREE.Vector3(node.x, node.y || 0, node.z || 0);
             return new THREE.Vector3(
                 (Math.random() - 0.5) * 50,
                 (Math.random() - 0.5) * 50,
@@ -135,7 +136,19 @@ export class NetworkGraph3D extends BaseControl3D {
 
         this.linkMesh = new THREE.LineSegments(geometry, material);
         this.linkMesh.frustumCulled = false; // Important for dynamic geometry
+        this.updateLinkVisuals();
         this.graphGroup.add(this.linkMesh);
+    }
+
+    /**
+     * Apply changed node.x/y/z values to the scene
+     */
+    refresh() {
+        this.nodes.forEach((node, i) => {
+            if (node.x !== undefined) this.nodePositions[i].set(node.x, node.y || 0, node.z || 0);
+        });
+        this.updateNodeVisuals();
+        this.updateLinkVisuals();
     }
 
     update(time, deltaTime) {

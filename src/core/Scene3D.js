@@ -4,8 +4,20 @@ import { getHTMLOverlay } from '../utils/HTMLOverlay.js';
 import { ControlRegistry } from './ControlRegistry.js';
 
 export class Scene3D {
-    constructor(canvas) {
-        this.canvas = canvas;
+    /**
+     * @param {HTMLCanvasElement|Object} target - Canvas to render to, or options for creating one
+     * @param {HTMLElement} [target.container=document.body] - Element the new canvas is added to
+     * @param {number[]} [target.cameraPosition=[0, 5, 10]] - Initial camera position
+     */
+    constructor(target) {
+        if (target instanceof HTMLCanvasElement) {
+            this.canvas = target;
+        } else {
+            this.canvas = document.createElement('canvas');
+            this.canvas.style.display = 'block';
+            (target.container || document.body).appendChild(this.canvas);
+        }
+        this.cameraPosition = target.cameraPosition || [0, 5, 10];
         this.scene = null;
         this.camera = null;
         this.renderer = null;
@@ -21,8 +33,7 @@ export class Scene3D {
         this.scene.background = new THREE.Color(0x0a0a0f);
 
         const container = this.canvas.parentElement || document.body;
-        const width = container.clientWidth || window.innerWidth;
-        const height = container.clientHeight || 500;
+        const { width, height } = this._getViewportSize(container);
 
         // Create camera
         this.camera = new THREE.PerspectiveCamera(
@@ -31,7 +42,7 @@ export class Scene3D {
             0.1,
             1000
         );
-        this.camera.position.set(0, 5, 10);
+        this.camera.position.set(...this.cameraPosition);
         this.camera.lookAt(0, 0, 0);
 
         // Create renderer
@@ -45,7 +56,7 @@ export class Scene3D {
 
         // Enable shadows
         this.renderer.shadowMap.enabled = true;
-        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
         // Create OrbitControls
         this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -79,10 +90,23 @@ export class Scene3D {
         ControlRegistry.setRenderer(this.renderer);
     }
 
+    /**
+     * Size of the area to render to. A full-page scene (canvas directly in body) fills the window.
+     * @private
+     */
+    _getViewportSize(container) {
+        if (container === document.body) {
+            return { width: window.innerWidth, height: window.innerHeight };
+        }
+        return {
+            width: container.clientWidth || window.innerWidth,
+            height: container.clientHeight || 500
+        };
+    }
+
     onWindowResize() {
         const container = this.canvas.parentElement || document.body;
-        const width = container.clientWidth || window.innerWidth;
-        const height = container.clientHeight || 500;
+        const { width, height } = this._getViewportSize(container);
 
         this.camera.aspect = width / height;
         this.camera.updateProjectionMatrix();
@@ -105,7 +129,7 @@ export class Scene3D {
         // 1. CSS: prevent browser gestures on the 3D canvas
         canvas.style.touchAction = 'none';
 
-        // 2. OrbitControls touch mapping (Three.js 0.160 defaults are correct,
+        // 2. OrbitControls touch mapping (Three.js defaults are correct,
         //    but we make them explicit for clarity and future-proofing)
         this.controls.touches = {
             ONE: THREE.TOUCH.ROTATE,

@@ -5,6 +5,13 @@ import { PortalCard3D } from './PortalCard3D.js';
  * AIPortal3D - A dimensional gateway that transforms the entire environment.
  * Features a custom "Event Horizon" shader and traversal detection for world swapping.
  */
+const PORTAL_THEMES = {
+    cosmic: 0x00ccff,
+    cyber: 0xff00aa,
+    energy: 0xffaa00,
+    void: 0x6600cc
+};
+
 export class AIPortal3D extends PortalCard3D {
     constructor(scene, camera, position = [0, 0, 0], config = {}) {
         super(scene, camera, position, config);
@@ -36,7 +43,7 @@ export class AIPortal3D extends PortalCard3D {
             uniforms: {
                 uTime: { value: 0 },
                 uDistance: { value: 1.0 },
-                uColor: { value: new THREE.Color(this.config.color || 0x00ccff) },
+                uColor: { value: new THREE.Color(this.config.color || PORTAL_THEMES[this.config.theme] || PORTAL_THEMES.cosmic) },
                 uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
             },
             vertexShader: `
@@ -83,6 +90,10 @@ export class AIPortal3D extends PortalCard3D {
         this.horizonMesh = new THREE.Mesh(ringGeo, this.horizonMaterial);
         this.horizonMesh.position.z = -0.05; // Slightly behind the portal screen
         this.group.add(this.horizonMesh);
+    }
+
+    setTheme(theme) {
+        this.horizonMaterial.uniforms.uColor.value.set(PORTAL_THEMES[theme] || PORTAL_THEMES.cosmic);
     }
 
     update() {

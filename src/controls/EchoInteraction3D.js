@@ -194,14 +194,14 @@ export class EchoInteraction3D {
         }
 
         // Play haptic feedback if available
-        if (navigator.vibrate) {
+        if (navigator.vibrate && navigator.userActivation?.hasBeenActive) {
             navigator.vibrate(50);
         }
     }
 
     /**
      * Register an object to be revealed by pulses
-     * @param {THREE.Mesh} mesh - The mesh to register
+     * @param {THREE.Object3D} mesh - The mesh to register; a group is tracked but keeps its look
      * @param {Object} metadata - Additional data about the object
      * @param {Function} metadata.onReveal - Callback when object is revealed
      */
@@ -210,8 +210,8 @@ export class EchoInteraction3D {
         const originalMaterial = mesh.material;
 
         // Create enhanced material with pulse shader
-        const enhancedMaterial = this.createPulseMaterial(originalMaterial);
-        mesh.material = enhancedMaterial;
+        const enhancedMaterial = originalMaterial ? this.createPulseMaterial(originalMaterial) : null;
+        if (enhancedMaterial) mesh.material = enhancedMaterial;
 
         // Add to tracked objects
         this.interactiveObjects.push({
@@ -318,7 +318,7 @@ export class EchoInteraction3D {
     update() {
         // Update time uniform for any time-based effects
         this.interactiveObjects.forEach(obj => {
-            if (obj.enhancedMaterial.uniforms.uTime) {
+            if (obj.enhancedMaterial?.uniforms.uTime) {
                 obj.enhancedMaterial.uniforms.uTime.value = Date.now() * 0.001;
             }
         });
@@ -333,7 +333,7 @@ export class EchoInteraction3D {
         if (index !== -1) {
             const obj = this.interactiveObjects[index];
             // Restore original material
-            mesh.material = obj.originalMaterial;
+            if (obj.enhancedMaterial) mesh.material = obj.originalMaterial;
             this.interactiveObjects.splice(index, 1);
         }
     }
@@ -350,6 +350,7 @@ export class EchoInteraction3D {
 
         // Restore all materials
         this.interactiveObjects.forEach(obj => {
+            if (!obj.enhancedMaterial) return;
             obj.mesh.material = obj.originalMaterial;
             obj.enhancedMaterial.dispose();
         });

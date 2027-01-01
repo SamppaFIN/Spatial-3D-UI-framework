@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AIPortal3D Demo - Mars 2100 - Spatial UI 3D</title>
-    <link rel="stylesheet" href="../styles/showcase.css">
+    <link rel="stylesheet" href="../../styles/showcase.css">
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌌</text></svg>">
     <style>
@@ -57,16 +57,16 @@
     <script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
         }
     }
     </script>
 
     <script type="module">
-        import { Scene3D } from '../../src/core/Scene3D.js';
-        import { AIPortal3D } from '../../src/controls/AIPortal3D.js';
-        import { ControlRegistry } from '../../src/core/ControlRegistry.js';
+        import { Scene3D } from '../../../src/core/Scene3D.js';
+        import { AIPortal3D } from '../../../src/controls/AIPortal3D.js';
+        import { ControlRegistry } from '../../../src/core/ControlRegistry.js';
         import * as THREE from 'three';
 
         const canvas = document.getElementById('showcase-canvas');
@@ -163,7 +163,6 @@
         function animate() {
             requestAnimationFrame(animate);
             portal.update();
-            portal.render(renderer); // Render the preview
             scene3D.render();
         }
         animate();

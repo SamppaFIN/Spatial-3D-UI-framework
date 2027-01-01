@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sami Räisänen - The Journey of an AI Pioneer</title>
-    <link rel="stylesheet" href="../styles/showcase.css">
+    <link rel="stylesheet" href="../../styles/showcase.css">
     <link rel="icon"
         href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌌</text></svg>">
     <style>
@@ -78,32 +78,37 @@
     <script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/",
+            "troika-three-text": "https://cdn.jsdelivr.net/npm/troika-three-text@0.54.0/dist/troika-three-text.esm.js",
+            "troika-three-utils": "https://cdn.jsdelivr.net/npm/troika-three-utils@0.54.0/dist/troika-three-utils.esm.js",
+            "troika-worker-utils": "https://cdn.jsdelivr.net/npm/troika-worker-utils@0.54.0/dist/troika-worker-utils.esm.js",
+            "webgl-sdf-generator": "https://cdn.jsdelivr.net/npm/webgl-sdf-generator@1.1.1/dist/webgl-sdf-generator.mjs",
+            "bidi-js": "https://cdn.jsdelivr.net/npm/bidi-js@1.0.3/dist/bidi.mjs"
         }
     }
     </script>
 
     <script type="module">
         import * as THREE from 'three';
-        import { Scene3D } from '../../src/core/Scene3D.js';
-        import { RoomManager } from '../../src/core/RoomManager.js';
-        import { ControlRegistry } from '../../src/core/ControlRegistry.js';
-        import { Button3D } from '../../src/controls/Button3D.js';
-        import { Toggle3D } from '../../src/controls/Toggle3D.js';
-        import { Slider3D } from '../../src/controls/Slider3D.js';
-        import { TextInput3D } from '../../src/controls/TextInput3D.js';
-        import { TextDisplay3D } from '../../src/controls/TextDisplay3D.js';
-        import { Modal3D } from '../../src/controls/Modal3D.js';
-        import { Accordion3D } from '../../src/controls/Accordion3D.js';
-        import { Chart3D } from '../../src/controls/Chart3D.js';
-        import { RadialMenu3D } from '../../src/controls/RadialMenu3D.js';
-        import { MagneticCard3D } from '../../src/controls/MagneticCard3D.js';
-        import { PortalCard3D } from '../../src/controls/PortalCard3D.js';
-        import { VolumetricCard3D } from '../../src/controls/VolumetricCard3D.js';
-        import { HaloCard3D } from '../../src/controls/HaloCard3D.js';
-        import { AIPortal3D } from '../../src/controls/AIPortal3D.js';
-        import { TimeRibbon3D } from '../../src/controls/TimeRibbon3D.js';
+        import { Scene3D } from '../../../src/core/Scene3D.js';
+        import { RoomManager } from '../../../src/core/RoomManager.js';
+        import { ControlRegistry } from '../../../src/core/ControlRegistry.js';
+        import { Button3D } from '../../../src/controls/Button3D.js';
+        import { Toggle3D } from '../../../src/controls/Toggle3D.js';
+        import { Slider3D } from '../../../src/controls/Slider3D.js';
+        import { TextInput3D } from '../../../src/controls/TextInput3D.js';
+        import { TextDisplay3D } from '../../../src/controls/TextDisplay3D.js';
+        import { Modal3D } from '../../../src/controls/Modal3D.js';
+        import { Accordion3D } from '../../../src/controls/Accordion3D.js';
+        import { Chart3D } from '../../../src/controls/Chart3D.js';
+        import { RadialMenu3D } from '../../../src/controls/RadialMenu3D.js';
+        import { MagneticCard3D } from '../../../src/controls/MagneticCard3D.js';
+        import { PortalCard3D } from '../../../src/controls/PortalCard3D.js';
+        import { VolumetricCard3D } from '../../../src/controls/VolumetricCard3D.js';
+        import { HaloCard3D } from '../../../src/controls/HaloCard3D.js';
+        import { AIPortal3D } from '../../../src/controls/AIPortal3D.js';
+        import { TimeRibbon3D } from '../../../src/controls/TimeRibbon3D.js';
 
         try {
             const canvas = document.getElementById('canvas');
@@ -517,7 +522,6 @@
             function animate() {
                 requestAnimationFrame(animate);
                 entrancePortal.update();
-                entrancePortal.render(renderer);
                 ControlRegistry.getAll().forEach(control => {
                     if (control && control.update) control.update();
                 });

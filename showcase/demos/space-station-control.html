@@ -90,8 +90,8 @@
     <script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
         }
     }
     </script>
@@ -160,13 +160,13 @@
         ];
 
         const fleetEdges = [
-            { from: 'AURORA', to: 'SENTINEL' },
-            { from: 'AURORA', to: 'VALIANT' },
-            { from: 'AURORA', to: 'HORIZON' },
-            { from: 'AURORA', to: 'DAUNTLESS' },
-            { from: 'SENTINEL', to: 'PATROL-A' },
-            { from: 'DAUNTLESS', to: 'PATROL-B' },
-            { from: 'AURORA', to: 'RESUPPLY' }
+            { source: 'AURORA', target: 'SENTINEL' },
+            { source: 'AURORA', target: 'VALIANT' },
+            { source: 'AURORA', target: 'HORIZON' },
+            { source: 'AURORA', target: 'DAUNTLESS' },
+            { source: 'SENTINEL', target: 'PATROL-A' },
+            { source: 'DAUNTLESS', target: 'PATROL-B' },
+            { source: 'AURORA', target: 'RESUPPLY' }
         ];
 
         const fleetGraph = new NetworkGraph3D(env.scene, env.camera, [0, 1.5, -3], {
@@ -174,19 +174,21 @@
             height: 5,
             depth: 4,
             nodes: fleetNodes,
-            edges: fleetEdges,
-            nodeScale: 0.3,
-            edgeColor: 0x00e5ff
+            links: fleetEdges,
+            nodeSize: 0.3,
+            linkColor: 0x00e5ff,
+            enablePhysics: false
         });
         env.add(fleetGraph.group);
-        env.updatables.push(fleetGraph);
+        env.updatables.push({ update: (delta, time) => fleetGraph.update(time, delta) });
 
         // ── 4. ChronoLens3D — UNIQUE: Timeline Replay ──
         const chronoLens = new ChronoLens3D(env.scene, env.camera, [0, -0.5, -1.5], {
             width: 5,
             height: 0.8,
             timeRange: 24, // 24 hours of history
-            currentTime: 0  // 0 = now, 24 = 24h ago
+            currentTime: 0, // 0 = now, 24 = 24h ago
+            renderer: env.renderer
         });
         env.add(chronoLens.group);
         env.updatables.push(chronoLens);
@@ -259,8 +261,8 @@
             onClick: () => {
                 ghost.updatePanelText('📡 BROADCAST: All fleet vessels, report status. Aurora-7 command standing by.');
                 // Flash the network edges
-                fleetGraph.edgeColor = 0xffffff;
-                setTimeout(() => { fleetGraph.edgeColor = 0x00e5ff; fleetGraph.refresh(); }, 800);
+                fleetGraph.linkMesh.material.color.set(0xffffff);
+                setTimeout(() => fleetGraph.linkMesh.material.color.set(0x00e5ff), 800);
             }
         });
         env.add(broadcastBtn.group);

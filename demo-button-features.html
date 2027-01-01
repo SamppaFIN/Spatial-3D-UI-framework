@@ -121,7 +121,7 @@
     </div>
 
     <script
-        type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+        type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
     <script type="module">
         import * as THREE from 'three';
         import { Scene3D } from './src/core/Scene3D.js';
@@ -213,12 +213,12 @@
                         'Authorization': `Bearer ${apiKey}`
                     },
                     body: JSON.stringify({
-                        model: "gpt-3.5-turbo",
+                        model: "gpt-6-luna",
                         messages: [{
                             role: "user",
                             content: "Generate a single short, creative word for a futuristic button label (max 10 chars). Return ONLY the word."
                         }],
-                        temperature: 0.7
+                        reasoning_effort: "low"
                     })
                 });
 

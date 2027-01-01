@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<body style="margin: 0">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/",
+            "troika-three-text": "https://cdn.jsdelivr.net/npm/troika-three-text@0.54.0/dist/troika-three-text.esm.js",
+            "troika-three-utils": "https://cdn.jsdelivr.net/npm/troika-three-utils@0.54.0/dist/troika-three-utils.esm.js",
+            "troika-worker-utils": "https://cdn.jsdelivr.net/npm/troika-worker-utils@0.54.0/dist/troika-worker-utils.esm.js",
+            "webgl-sdf-generator": "https://cdn.jsdelivr.net/npm/webgl-sdf-generator@1.1.1/dist/webgl-sdf-generator.mjs",
+            "bidi-js": "https://cdn.jsdelivr.net/npm/bidi-js@1.0.3/dist/bidi.mjs"
+        }
+    }
+    </script>
+    <script type="module">
+        import * as THREE from 'three';
+        import * as UI from '/src/index.js';
+
+        const scene3D = new UI.Scene3D({ container: document.body, cameraPosition: [0, 0, 6] });
+        const updatables = [];
+        (function animate() {
+            requestAnimationFrame(animate);
+            updatables.forEach(item => item.update(0.016));
+            scene3D.render();
+        })();
+
+        Object.assign(window, { THREE, UI, scene3D, updatables, ready: true });
+    </script>
+</body>
+</html>

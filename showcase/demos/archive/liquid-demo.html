@@ -39,8 +39,8 @@
     <script type="importmap">
         {
             "imports": {
-                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+                "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
             }
         }
     </script>
@@ -111,13 +111,14 @@
         const controls = new SpatialControls(camera, renderer.domElement, scene);
 
         // Animation Loop
-        const clock = new THREE.Clock();
+        const timer = new THREE.Timer();
 
         function animate() {
             requestAnimationFrame(animate);
 
-            const time = clock.getElapsedTime();
-            const delta = clock.getDelta();
+            timer.update();
+            const time = timer.getElapsed();
+            const delta = timer.getDelta();
 
             // Animate Blobs
             blob1.position.x = Math.sin(time) * 1.0;

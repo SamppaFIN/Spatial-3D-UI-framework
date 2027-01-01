@@ -128,8 +128,8 @@
     <script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
         }
     }
     </script>
@@ -260,21 +260,18 @@
 
         // ── 5. HoloMap — Fleet Positions ──
         const holoMap = new HoloMap3D(env.scene, env.camera, [0, 0.3, -1.0], {
-            width: 4.0,
-            height: 2.0,
-            data: {
-                markers: [
-                    { lat: 40, lng: -74, label: 'USS Aurora', type: 'command' },
-                    { lat: 42, lng: -70, label: 'USS Sentinel', type: 'cruiser' },
-                    { lat: 38, lng: -78, label: 'USS Valiant', type: 'frigate' },
-                    { lat: 41, lng: -76, label: 'USS Horizon', type: 'science' },
-                    { lat: 39, lng: -72, label: 'USS Dauntless', type: 'cruiser' }
-                ]
-            }
+            radius: 1,
+            markers: [
+                { lat: 40, lon: -74, data: { label: 'USS Aurora', type: 'command' } },
+                { lat: 42, lon: -70, data: { label: 'USS Sentinel', type: 'cruiser' } },
+                { lat: 38, lon: -78, data: { label: 'USS Valiant', type: 'frigate' } },
+                { lat: 41, lon: -76, data: { label: 'USS Horizon', type: 'science' } },
+                { lat: 39, lon: -72, data: { label: 'USS Dauntless', type: 'cruiser' } }
+            ]
         });
         holoMap.group.position.set(0, 0.5, -1.0);
         env.add(holoMap.group);
-        env.updatables.push(holoMap);
+        env.updatables.push({ update: (delta, time) => holoMap.update(time * 1000) });
 
         // ── 6. Haptic Horizon ──
         const hapticHorizon = new HapticHorizon3D(env.scene, env.camera, [0, -0.8, -1.5], {
@@ -363,11 +360,6 @@
             update: (delta) => {
                 stars.rotation.y += delta * 0.02;
                 stars.rotation.x += delta * 0.005;
-
-                // Haptic horizon subtle idle animation
-                if (!isRedAlert && hapticHorizon.mesh) {
-                    hapticHorizon.mesh.material.emissiveIntensity = 0.15 + Math.sin(Date.now() * 0.002) * 0.05;
-                }
             }
         });
 

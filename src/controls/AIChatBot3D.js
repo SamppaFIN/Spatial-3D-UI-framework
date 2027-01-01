@@ -24,6 +24,8 @@ export class AIChatBot3D extends BaseControl3D {
             aiService.setAPIKey(config.apiKey);
             aiService.setEnabled(true);
         }
+
+        this.create();
     }
 
     create() {
@@ -71,11 +73,6 @@ export class AIChatBot3D extends BaseControl3D {
     }
 
     update(delta = 0.016) {
-        // Safe update
-        if (typeof this.updateVisualState === 'function') {
-            this.updateVisualState();
-        }
-
         // Floating Animation
         this.floatingOffset += delta * 2;
         this.group.position.y = (this.position[1] || 0) + Math.sin(this.floatingOffset) * 0.1;
@@ -105,7 +102,6 @@ export class AIChatBot3D extends BaseControl3D {
 
         this.messages.push({ role: 'user', content: text });
         this.isTyping = true;
-        this.updateVisualState();
 
         try {
             const response = await aiService.generateText(text, {
@@ -117,7 +113,6 @@ export class AIChatBot3D extends BaseControl3D {
             console.error('Chat error:', error);
         } finally {
             this.isTyping = false;
-            this.updateVisualState();
         }
     }
 

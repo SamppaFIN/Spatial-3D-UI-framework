@@ -55,8 +55,8 @@
     <script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
         }
     }
     </script>
@@ -219,7 +219,7 @@
             camera.position.y = (Math.random() - 0.5) * shake;
 
             // UI Updates
-            map.update();
+            map.update(performance.now());
             map.getGroup().rotation.y += 0.01; // Spin map
 
             gMeter.update();

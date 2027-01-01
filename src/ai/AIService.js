@@ -1,3 +1,6 @@
+// Reasoning models spend output tokens on thinking before the visible answer
+const REASONING_TOKENS = 2000;
+
 /**
  * AI Service Integration Layer
  * Provides unified interface for AI-powered features across components
@@ -15,16 +18,16 @@ export class AIService {
         const urls = {
             openai: 'https://api.openai.com/v1',
             anthropic: 'https://api.anthropic.com/v1',
-            local: 'http://localhost:11434/api' // Ollama default
+            local: 'http://localhost:11434/v1' // Ollama default
         };
         return urls[this.provider] || urls.openai;
     }
 
     getDefaultModel() {
         const models = {
-            openai: 'gpt-3.5-turbo',
-            anthropic: 'claude-3-sonnet-20240229',
-            local: 'llama2'
+            openai: 'gpt-6-luna',
+            anthropic: 'claude-opus-5-6',
+            local: 'llama3.2'
         };
         return models[this.provider] || models.openai;
     }
@@ -41,14 +44,31 @@ export class AIService {
         }
 
         try {
+            const model = options.model || this.model;
+            const system = options.systemPrompt || 'You are a helpful assistant.';
+            const maxTokens = options.maxTokens || 150;
+
+            if (this.provider === 'anthropic') {
+                const response = await this.makeRequest('/messages', {
+                    model,
+                    system,
+                    messages: [{ role: 'user', content: prompt }],
+                    max_tokens: maxTokens + REASONING_TOKENS,
+                    output_config: { effort: 'low' }
+                });
+
+                return response.content.filter(block => block.type === 'text').map(block => block.text).join('');
+            }
+
             const response = await this.makeRequest('/chat/completions', {
-                model: options.model || this.model,
+                model,
                 messages: [
-                    { role: 'system', content: options.systemPrompt || 'You are a helpful assistant.' },
+                    { role: 'system', content: system },
                     { role: 'user', content: prompt }
                 ],
-                max_tokens: options.maxTokens || 150,
-                temperature: options.temperature || 0.7
+                ...(this.provider === 'openai'
+                    ? { max_completion_tokens: maxTokens + REASONING_TOKENS, reasoning_effort: 'low' }
+                    : { max_tokens: maxTokens, temperature: options.temperature || 0.7 })
             });
 
             return response.choices[0].message.content;
@@ -194,6 +214,7 @@ export class AIService {
         } else if (this.provider === 'anthropic' && this.apiKey) {
             headers['x-api-key'] = this.apiKey;
             headers['anthropic-version'] = '2023-06-01';
+            headers['anthropic-dangerous-direct-browser-access'] = 'true'; // Required for calls from a web page
         }
 
         const response = await fetch(url, {
@@ -215,12 +236,8 @@ export class AIService {
     async isAvailable() {
         if (!this.enabled) return false;
 
-        try {
-            await this.generateText('test', { maxTokens: 5 });
-            return true;
-        } catch (error) {
-            return false;
-        }
+        // generateText returns null when the request fails
+        return await this.generateText('test', { maxTokens: 5 }) !== null;
     }
 
     /**

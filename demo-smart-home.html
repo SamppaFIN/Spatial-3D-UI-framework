@@ -129,8 +129,8 @@
     <script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
         }
     }
     </script>
@@ -205,7 +205,7 @@
         const LIVING_ROOM_Z = -1;
 
         const livingRoomLabel = new TextDisplay3D(scene, camera, [LIVING_ROOM_X, 3.5, LIVING_ROOM_Z], {
-            content: `# 🛋️ Living Room\\n\\n*Control your living room devices*`,
+            content: `# 🛋️ Living Room\n\n*Control your living room devices*`,
             width: 3.5,
             height: 1.5,
             mode: 0,
@@ -222,7 +222,7 @@
             offColor: 0x444444,
             renderer: renderer,
             tooltip: {
-                content: '**Living Room Lights** 💡\\n\\nToggle lights on/off',
+                content: '**Living Room Lights** 💡\n\nToggle lights on/off',
                 position: 'top',
                 offset: [0, 1.2, 0]
             },
@@ -243,7 +243,7 @@
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Brightness** 🔆\\n\\nAdjust light brightness',
+                content: '**Brightness** 🔆\n\nAdjust light brightness',
                 position: 'top',
                 offset: [0, 1.0, 0]
             },
@@ -263,7 +263,7 @@
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Temperature** 🌡️\\n\\nSet room temperature',
+                content: '**Temperature** 🌡️\n\nSet room temperature',
                 position: 'top',
                 offset: [0, 1.0, 0]
             },
@@ -279,7 +279,7 @@
         const BEDROOM_Z = -1;
 
         const bedroomLabel = new TextDisplay3D(scene, camera, [BEDROOM_X, 3.5, BEDROOM_Z], {
-            content: `# 🛏️ Bedroom\\n\\n*Control your bedroom devices*`,
+            content: `# 🛏️ Bedroom\n\n*Control your bedroom devices*`,
             width: 3.5,
             height: 1.5,
             mode: 0,
@@ -296,7 +296,7 @@
             offColor: 0x444444,
             renderer: renderer,
             tooltip: {
-                content: '**Bedroom Lights** 💡\\n\\nToggle lights on/off',
+                content: '**Bedroom Lights** 💡\n\nToggle lights on/off',
                 position: 'top',
                 offset: [0, 1.2, 0]
             },
@@ -317,7 +317,7 @@
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Brightness** 🔆\\n\\nAdjust light brightness',
+                content: '**Brightness** 🔆\n\nAdjust light brightness',
                 position: 'top',
                 offset: [0, 1.0, 0]
             },
@@ -337,7 +337,7 @@
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Temperature** 🌡️\\n\\nSet room temperature',
+                content: '**Temperature** 🌡️\n\nSet room temperature',
                 position: 'top',
                 offset: [0, 1.0, 0]
             },
@@ -353,7 +353,7 @@
         const KITCHEN_Z = -1;
 
         const kitchenLabel = new TextDisplay3D(scene, camera, [KITCHEN_X, 3.5, KITCHEN_Z], {
-            content: `# 🍳 Kitchen\\n\\n*Control your kitchen devices*`,
+            content: `# 🍳 Kitchen\n\n*Control your kitchen devices*`,
             width: 3.5,
             height: 1.5,
             mode: 0,
@@ -370,7 +370,7 @@
             offColor: 0x444444,
             renderer: renderer,
             tooltip: {
-                content: '**Kitchen Lights** 💡\\n\\nToggle lights on/off',
+                content: '**Kitchen Lights** 💡\n\nToggle lights on/off',
                 position: 'top',
                 offset: [0, 1.2, 0]
             },
@@ -391,7 +391,7 @@
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Brightness** 🔆\\n\\nAdjust light brightness',
+                content: '**Brightness** 🔆\n\nAdjust light brightness',
                 position: 'top',
                 offset: [0, 1.0, 0]
             },
@@ -411,7 +411,7 @@
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Temperature** 🌡️\\n\\nSet room temperature',
+                content: '**Temperature** 🌡️\n\nSet room temperature',
                 position: 'top',
                 offset: [0, 1.0, 0]
             },
@@ -459,7 +459,7 @@
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Energy Usage** ⚡\\n\\n24-hour consumption by room',
+                content: '**Energy Usage** ⚡\n\n24-hour consumption by room',
                 position: 'top',
                 offset: [0, 2.5, 0]
             }
@@ -480,23 +480,23 @@
                 {
                     title: '⚙️ System Settings',
                     contentHeight: 3.0,
-                    content: `# System Settings\\n\\n## Options:\\n- Auto Mode: Enabled\\n- Energy Saving: On\\n- Notifications: Enabled\\n\\n*Configure your smart home*`
+                    content: `# System Settings\n\n## Options:\n- Auto Mode: Enabled\n- Energy Saving: On\n- Notifications: Enabled\n\n*Configure your smart home*`
                 },
                 {
                     title: '🔐 Security',
                     contentHeight: 3.0,
-                    content: `# Security Status\\n\\n## Status:\\n- Alarm: Armed\\n- Cameras: Active\\n- Door Locks: Secured\\n\\n*All systems secure*`
+                    content: `# Security Status\n\n## Status:\n- Alarm: Armed\n- Cameras: Active\n- Door Locks: Secured\n\n*All systems secure*`
                 },
                 {
                     title: '📊 Statistics',
                     contentHeight: 3.0,
-                    content: `# Usage Statistics\\n\\n## Today:\\n- Energy: 45.2 kWh\\n- Cost: $5.42\\n- Savings: 12%\\n\\n*Compared to yesterday*`
+                    content: `# Usage Statistics\n\n## Today:\n- Energy: 45.2 kWh\n- Cost: $5.42\n- Savings: 12%\n\n*Compared to yesterday*`
                 }
             ],
             openItems: [0],
             renderer: renderer,
             tooltip: {
-                content: '**Settings** ⚙️\\n\\nConfigure your smart home',
+                content: '**Settings** ⚙️\n\nConfigure your smart home',
                 position: 'left',
                 offset: [-3.0, 0, 0]
             }
@@ -554,7 +554,7 @@
             offColor: 0x666666,
             renderer: renderer,
             tooltip: {
-                content: '**Edit Mode** ✏️\\n\\nRearrange devices',
+                content: '**Edit Mode** ✏️\n\nRearrange devices',
                 position: 'top',
                 offset: [0, 1.2, 0]
             },

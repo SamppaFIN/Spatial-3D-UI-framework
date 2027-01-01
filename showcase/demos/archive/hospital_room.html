@@ -162,19 +162,19 @@
     <script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
         }
     }
     </script>
 
     <script type="module">
-        import { Scene3D } from '../../src/core/Scene3D.js';
-        import { Chart3D } from '../../src/controls/Chart3D.js';
-        import { TextDisplay3D } from '../../src/controls/TextDisplay3D.js';
-        import { Button3D } from '../../src/controls/Button3D.js';
-        import { ControlRegistry } from '../../src/core/ControlRegistry.js';
-        import { getHTMLOverlay } from '../../src/utils/HTMLOverlay.js';
+        import { Scene3D } from '../../../src/core/Scene3D.js';
+        import { Chart3D } from '../../../src/controls/Chart3D.js';
+        import { TextDisplay3D } from '../../../src/controls/TextDisplay3D.js';
+        import { Button3D } from '../../../src/controls/Button3D.js';
+        import { ControlRegistry } from '../../../src/core/ControlRegistry.js';
+        import { getHTMLOverlay } from '../../../src/utils/HTMLOverlay.js';
         import * as THREE from 'three';
 
         // 1. Scene Setup
@@ -244,11 +244,16 @@
             title: 'Metabolic Activity',
             width: 2.2,
             height: 1.2,
-            type: 'line',
-            data: [5, 4, 3, 3, 2, 2, 2, 2, 3, 3, 4], // Low activity
-            color: 0x007799,
-            barColor: 0x007799,
-            backgroundColor: 'rgba(255, 255, 255, 0.5)'
+            chartType: 'line',
+            data: {
+                labels: ['0h', '1h', '2h', '3h', '4h', '5h', '6h', '7h', '8h', '9h', '10h'],
+                datasets: [{
+                    data: [5, 4, 3, 3, 2, 2, 2, 2, 3, 3, 4], // Low activity
+                    borderColor: '#007799',
+                    backgroundColor: 'rgba(0, 119, 153, 0.25)'
+                }]
+            },
+            backgroundColor: 0xffffff
         });
 
         // Thaw Progress (Bar Chart)
@@ -256,11 +261,16 @@
             title: 'Thaw Sequence',
             width: 2.2,
             height: 1.2,
-            type: 'bar',
-            data: [15, 25, 35, 45, 60], // Increasing
-            color: 0x00aabb,
-            barColor: 0x00aabb,
-            backgroundColor: 'rgba(255, 255, 255, 0.5)'
+            chartType: 'bar',
+            data: {
+                labels: ['1', '2', '3', '4', '5'],
+                datasets: [{
+                    data: [15, 25, 35, 45, 60], // Increasing
+                    borderColor: '#00aabb',
+                    backgroundColor: 'rgba(0, 170, 187, 0.5)'
+                }]
+            },
+            backgroundColor: 0xffffff
         });
 
 

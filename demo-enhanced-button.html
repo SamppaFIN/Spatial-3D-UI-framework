@@ -70,7 +70,7 @@
     </div>
 
     <script
-        type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+        type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
     <script type="module">
         import { Scene3D } from './src/core/Scene3D.js';
         import { Button3D } from './src/controls/Button3D.js';
@@ -95,7 +95,7 @@
             height: 0.9,
             color: 0x4ecdc4,
             renderer: renderer,
-            tooltip: { content: '**Save Button** 💾\\n\\nWith icon on left', position: 'top' },
+            tooltip: { content: '**Save Button** 💾\n\nWith icon on left', position: 'top' },
             onClick: () => console.log('Save clicked!')
         });
 
@@ -107,7 +107,7 @@
             height: 0.9,
             color: 0x6bb6ff,
             renderer: renderer,
-            tooltip: { content: '**Upload Button** 📤\\n\\nWith icon on right', position: 'top' }
+            tooltip: { content: '**Upload Button** 📤\n\nWith icon on right', position: 'top' }
         });
 
         const iconButton3 = new Button3D(scene, camera, [2, 3, 0], {
@@ -118,7 +118,7 @@
             height: 0.9,
             color: 0xff6b9d,
             renderer: renderer,
-            tooltip: { content: '**Delete Button** 🗑️\\n\\nDanger action', position: 'top' }
+            tooltip: { content: '**Delete Button** 🗑️\n\nDanger action', position: 'top' }
         });
 
         // Row 2: Loading buttons
@@ -129,7 +129,7 @@
             height: 0.9,
             color: 0xffaa00,
             renderer: renderer,
-            tooltip: { content: '**Loading State** ⏳\\n\\nAnimated spinner', position: 'top' }
+            tooltip: { content: '**Loading State** ⏳\n\nAnimated spinner', position: 'top' }
         });
 
         const toggleLoadingBtn = new Button3D(scene, camera, [-2, 1, 0], {
@@ -154,7 +154,7 @@
             height: 0.9,
             color: 0x6b4ecf,
             renderer: renderer,
-            tooltip: { content: '**Pulse Animation** 💫\\n\\nAttention-grabbing', position: 'top' }
+            tooltip: { content: '**Pulse Animation** 💫\n\nAttention-grabbing', position: 'top' }
         });
 
         const rippleButton = new Button3D(scene, camera, [-2, -1, 0], {
@@ -165,7 +165,7 @@
             height: 0.9,
             color: 0x4ecdc4,
             renderer: renderer,
-            tooltip: { content: '**Ripple Effect** 💧\\n\\nClick to see ripple', position: 'top' }
+            tooltip: { content: '**Ripple Effect** 💧\n\nClick to see ripple', position: 'top' }
         });
 
         // Row 4: Dynamic icon change
@@ -226,7 +226,7 @@
             height: 1.2,
             color: 0xff6b9d,
             renderer: renderer,
-            tooltip: { content: '**Ultimate Button** 🎨\\n\\nAll features combined!', position: 'top' },
+            tooltip: { content: '**Ultimate Button** 🎨\n\nAll features combined!', position: 'top' },
             onClick: (btn) => {
                 console.log('Feature button clicked!');
                 // Toggle pulse

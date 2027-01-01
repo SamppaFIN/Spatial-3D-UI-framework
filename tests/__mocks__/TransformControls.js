@@ -4,16 +4,17 @@
 import { vi } from 'vitest';
 import { Object3D } from '../__mocks__/three.js';
 
-export class TransformControls extends Object3D {
+export class TransformControls {
     constructor(camera, domElement) {
-        super();
-        this.visible = false;
+        this.object = undefined;
+        this._helper = new Object3D();
         this.enabled = false;
         this.camera = camera;
         this.domElement = domElement;
     }
-    attach() { }
-    detach() { }
+    getHelper() { return this._helper; }
+    attach(object) { this.object = object; return this; }
+    detach() { this.object = undefined; return this; }
     dispose() { }
     setMode() { }
     setSpace() { }

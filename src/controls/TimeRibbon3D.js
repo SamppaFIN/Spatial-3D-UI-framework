@@ -359,6 +359,14 @@ export class TimeRibbon3D extends BaseControl3D {
     }
 
     /**
+     * Jump to specific time
+     */
+    setTime(time) {
+        this.currentTime = Math.max(this.minTime, Math.min(this.maxTime, time));
+        this.updateHandlePosition();
+    }
+
+    /**
      * Animate to specific time
      */
     scrubToTime(targetTime, duration = 1000) {

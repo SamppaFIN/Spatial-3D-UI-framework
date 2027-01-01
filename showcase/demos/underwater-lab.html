@@ -94,8 +94,8 @@
     <script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
         }
     }
     </script>
@@ -184,19 +184,16 @@
 
         // ── 5. HoloMap3D — Ocean Floor Topography ──
         const oceanMap = new HoloMap3D(env.scene, env.camera, [0, 1.2, -2.5], {
-            width: 3.5,
-            height: 2.2,
-            data: {
-                markers: [
-                    { lat: 11, lng: 142, label: 'Challenger Deep', type: 'trench' },
-                    { lat: 12, lng: 143, label: 'Hydrothermal Vent A', type: 'vent' },
-                    { lat: 10, lng: 141, label: 'Abyssal Plain', type: 'plain' },
-                    { lat: 13, lng: 144, label: 'Seamount K-7', type: 'peak' }
-                ]
-            }
+            radius: 1,
+            markers: [
+                { lat: 11, lon: 142, data: { label: 'Challenger Deep', type: 'trench' } },
+                { lat: 12, lon: 143, data: { label: 'Hydrothermal Vent A', type: 'vent' } },
+                { lat: 10, lon: 141, data: { label: 'Abyssal Plain', type: 'plain' } },
+                { lat: 13, lon: 144, data: { label: 'Seamount K-7', type: 'peak' } }
+            ]
         });
         env.add(oceanMap.group);
-        env.updatables.push(oceanMap);
+        env.updatables.push({ update: (delta, time) => oceanMap.update(time * 1000) });
 
         // Register map with sonar for pulse interaction
         sonar.registerObject(oceanMap.group, {

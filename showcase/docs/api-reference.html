@@ -379,7 +379,7 @@ new Slider3D(scene, camera, [x, y, z], {
                         <div class="code-block">
                             <div class="code-block-header"><span class="code-block-language">JavaScript</span></div>
                             <pre><code>new TextDisplay3D(scene, camera, [x, y, z], {
-    content: '# Title\\n\\nMarkdown **content**',
+    content: '# Title\n\nMarkdown **content**',
     width: 4.0,
     height: 3.0,
     renderer: renderer
@@ -534,7 +534,7 @@ overlay.removeOverlay('myId');</code></pre>
                             <div class="code-block-header"><span class="code-block-language">JavaScript</span></div>
                             <pre><code>import { MarkdownRenderer } from './src/utils/MarkdownRenderer.js';
 
-const html = MarkdownRenderer.render('# Title\\n\\n**Bold** text');</code></pre>
+const html = MarkdownRenderer.render('# Title\n\n**Bold** text');</code></pre>
                         </div>
 
                         <h3 style="color: var(--cosmic-cyan); margin-top: 2rem;">Tooltip Configuration</h3>
@@ -572,7 +572,7 @@ const html = MarkdownRenderer.render('# Title\\n\\n**Bold** text');</code></pre>
                         <div class="code-block">
                             <div class="code-block-header"><span class="code-block-language">JavaScript</span></div>
                             <pre><code>tooltip: {
-    content: '**Title** 🎯\\n\\nDescription here',
+    content: '**Title** 🎯\n\nDescription here',
     position: 'top',
     offset: [0, 1.5, 0]
 }</code></pre>

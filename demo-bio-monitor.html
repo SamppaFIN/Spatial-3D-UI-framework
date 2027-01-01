@@ -84,9 +84,18 @@
         <button onclick="scan('full')">SCAN: FULL BODY</button>
     </div>
 
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+        }
+    }
+    </script>
+
     <script type="module">
-        import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
-        import Scene3D from './src/core/Scene3D.js';
+        import * as THREE from 'three';
+        import { Scene3D } from './src/core/Scene3D.js';
         import { DataVolume3D } from './src/controls/DataVolume3D.js';
         import { HoloMap3D } from './src/controls/HoloMap3D.js';
         import { Chart3D } from './src/controls/Chart3D.js';
@@ -100,11 +109,7 @@
         });
 
         // 2. Environment (Medical Lab)
-        new CoordinateRoom(scene3D.scene, {
-            size: 20,
-            gridColor: 0x004422,
-            axisColor: 0x00ff88
-        });
+        new CoordinateRoom(scene3D.scene, scene3D.camera).create();
 
         const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
         scene3D.scene.add(ambientLight);

@@ -62,6 +62,8 @@ export class PortalCard3D extends BaseControl3D {
         });
         this.screen = new THREE.Mesh(screenGeo, screenMat);
         this.screen.position.z = 0.06; // Slightly in front of frame
+        // Refresh the inner world right before the screen is drawn (same approach as Three.js Reflector)
+        this.screen.onBeforeRender = (renderer) => this.render(renderer);
         this.group.add(this.screen);
     }
 
@@ -92,7 +94,7 @@ export class PortalCard3D extends BaseControl3D {
         }
     }
 
-    // Must be called explicitly before main render
+    // Called automatically when the portal screen is drawn
     render(renderer) {
         if (!renderer) return;
 

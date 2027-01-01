@@ -31,7 +31,8 @@ export class SpatialEnvironment {
         this.starfield = null;
         this.grid = null;
         this.controls = null;
-        this.clock = new THREE.Clock();
+        this.timer = new THREE.Timer();
+        this.timer.connect(document); // No time jump after the tab has been hidden
 
         this.updatables = []; // List of objects with .update(delta, time)
     }
@@ -98,8 +99,9 @@ export class SpatialEnvironment {
     }
 
     animate() {
-        const time = this.clock.getElapsedTime();
-        const delta = this.clock.getDelta();
+        this.timer.update();
+        const time = this.timer.getElapsed();
+        const delta = Math.min(this.timer.getDelta(), 0.1); // Slow frames must not overshoot lerps
 
         // Core updates
         this.controls.update(delta);

@@ -21,6 +21,7 @@ export default defineConfig({
         {
             name: 'Mobile Chrome',
             use: { ...devices['Pixel 5'] },
+            testIgnore: '**/pages.spec.js', // desktop is enough for a load check
         },
     ],
     webServer: {

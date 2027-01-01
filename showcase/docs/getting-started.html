@@ -212,8 +212,8 @@ npm start</code></pre>
     &lt;script type="importmap"&gt;
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
         }
     }
     &lt;/script&gt;
@@ -388,7 +388,7 @@ const darkModeToggle = new Toggle3D(scene, camera, [0, 0, 0], {
 
 // Create a text display
 const infoDisplay = new TextDisplay3D(scene, camera, [3, 0, 0], {
-    content: '# Welcome!\\n\\nThis is a **3D UI** demo.',
+    content: '# Welcome!\n\nThis is a **3D UI** demo.',
     width: 3.0,
     height: 2.5,
     renderer: renderer
@@ -466,7 +466,7 @@ animate();</code></pre>
     label: 'Save',
     renderer: renderer,
     tooltip: {
-        content: '**Save** 💾\\n\\nSave your current work',
+        content: '**Save** 💾\n\nSave your current work',
         position: 'top',    // 'top', 'bottom', 'left', 'right'
         offset: [0, 1.5, 0] // [x, y, z] offset
     }
@@ -474,7 +474,7 @@ animate();</code></pre>
                         </div>
 
                         <div class="alert alert-info">
-                            <strong>💡 Tip:</strong> Use <code>\\n</code> for line breaks and markdown for formatting
+                            <strong>💡 Tip:</strong> Use <code>\n</code> for line breaks and markdown for formatting
                             (<code>**bold**</code>, <code>*italic*</code>, <code>`code`</code>).
                         </div>
                     </section>

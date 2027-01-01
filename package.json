@@ -41,13 +41,15 @@
   "author": "🌸 Aurora & ♾️ Infinite",
   "license": "MIT",
   "devDependencies": {
-    "@playwright/test": "^1.58.2",
-    "@vitest/coverage-v8": "^4.0.18",
-    "happy-dom": "^20.6.1",
-    "jsdom": "^28.1.0",
-    "vitest": "^4.0.18"
+    "@playwright/test": "^1.66.1",
+    "@tweenjs/tween.js": "25.0.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "happy-dom": "^21.0.4",
+    "jsdom": "^31.3.0",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
-    "three": "^0.160.0"
+    "three": "^0.188.0",
+    "troika-three-text": "^0.54.0"
   }
 }

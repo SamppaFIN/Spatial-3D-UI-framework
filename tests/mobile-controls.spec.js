@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './support.js';
 
 // demo-enhanced-button and others likely use the same shared mobile-controls.js
 // We only need to test one or two representative pages to verify the mobile toggle works globally

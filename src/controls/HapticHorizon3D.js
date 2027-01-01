@@ -66,6 +66,7 @@ export class HapticHorizon3D extends BaseControl3D {
 
         // Cursor tracking
         this.cursorPosition = new THREE.Vector3();
+        this.pulseStrength = 0;
         this.closestPointOnLine = new THREE.Vector3();
         this.currentProximity = 0; // 0 = far, 1 = very close
 
@@ -144,7 +145,8 @@ export class HapticHorizon3D extends BaseControl3D {
                 uProximity: { value: 0 },
                 uBaseColor: { value: new THREE.Color(0x00ffff) },
                 uGlowColor: { value: new THREE.Color(0x00ffff) },
-                uTime: { value: 0 }
+                uTime: { value: 0 },
+                uPulse: { value: 0 }
             },
             vertexShader: `
                 uniform vec3 uCursorPosition;
@@ -165,13 +167,14 @@ export class HapticHorizon3D extends BaseControl3D {
                 uniform vec3 uBaseColor;
                 uniform vec3 uGlowColor;
                 uniform float uTime;
+                uniform float uPulse;
                 varying float vDistanceToCursor;
                 varying vec3 vNormal;
 
                 void main() {
                     // Calculate proximity effect
                     float proximity = 1.0 - clamp(vDistanceToCursor / uActivationDistance, 0.0, 1.0);
-                    proximity = pow(proximity, 2.0); // Sharpen the falloff
+                    proximity = max(pow(proximity, 2.0), uPulse); // Sharpen the falloff
 
                     // Base color with glow
                     vec3 color = mix(uBaseColor * 0.1, uGlowColor, proximity);
@@ -285,6 +288,14 @@ export class HapticHorizon3D extends BaseControl3D {
     }
 
     /**
+     * Flash the whole line; fades out in update()
+     * @param {number} strength - 0..1
+     */
+    pulse(strength = 1.0) {
+        this.pulseStrength = strength;
+    }
+
+    /**
      * Update animation loop
      */
     update() {
@@ -297,9 +308,13 @@ export class HapticHorizon3D extends BaseControl3D {
         const targetThickness = this.baseThickness + (this.maxThickness - this.baseThickness) * this.currentProximity;
         this.animatedThickness += (targetThickness - this.animatedThickness) * 0.1;
 
+        // Fade the pulse
+        this.pulseStrength *= 0.95;
+        this.lineMaterial.uniforms.uPulse.value = this.pulseStrength;
+
         // Update line scale based on proximity
         if (this.lineMesh) {
-            const scale = 1 + this.currentProximity * 2;
+            const scale = 1 + Math.max(this.currentProximity, this.pulseStrength) * 2;
             this.lineMesh.scale.set(1, scale, scale);
         }
     }

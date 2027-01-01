@@ -38,8 +38,8 @@
     <script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
         }
     }
     </script>
@@ -152,7 +152,7 @@
         const detailsModal = new Modal3D(scene, camera, [0, 1, -1], {
             width: 4, height: 3,
             title: "Archive Data",
-            content: "Select an artifact to analyze spectrum.\n\nCrystal resonance: 98.4%\nEther density: High",
+            htmlContent: "<p>Select an artifact to analyze spectrum.</p><p>Crystal resonance: 98.4%<br>Ether density: High</p>",
             isOpen: false
         });
         ControlRegistry.register(detailsModal);
@@ -182,40 +182,6 @@
         scanBtn.group.rotation.x = -Math.PI / 2;
 
         ControlRegistry.register(scanBtn);
-        // Simple click logic manually
-        // 6. Interaction Handling
-        const raycaster = new THREE.Raycaster();
-        const mouse = new THREE.Vector2();
-
-        window.addEventListener('click', (event) => {
-            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
-
-            raycaster.setFromCamera(mouse, camera);
-
-            // Get all interactive objects from ControlRegistry
-            const interactiveObjects = ControlRegistry.getInteractiveObjects();
-            const intersects = raycaster.intersectObjects(interactiveObjects, true);
-
-            if (intersects.length > 0) {
-                // Find the first intersected object that belongs to a control
-                const hit = intersects[0];
-                let object = hit.object;
-
-                // Traverse up to find the control holder
-                while (object) {
-                    if (object.userData && object.userData.control) {
-                        const control = object.userData.control;
-                        if (control.onClick) {
-                            control.onClick();
-                        }
-                        break;
-                    }
-                    object = object.parent;
-                }
-            }
-        });
-
 
         // 5. Animation
         let time = 0;

@@ -166,6 +166,20 @@ export class Modal3D extends BaseControl3D {
         this.group.add(this.contentGroup);
     }
 
+    setTitle(title) {
+        this.title = title;
+        this.createTitle();
+    }
+
+    setContent(htmlContent) {
+        this.htmlContent = htmlContent;
+        if (this.contentOverlayId) {
+            getHTMLOverlay().removeOverlay(this.contentOverlayId);
+            this.contentOverlayId = null;
+        }
+        if (this.isOpen) this.createHTMLContent();
+    }
+
     getContentPosition() {
         // Calculate world position for content (below title, centered)
         // Takes into account group position, rotation, and SCALE

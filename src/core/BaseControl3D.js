@@ -313,11 +313,13 @@ export class BaseControl3D {
             if (!this.isHovered) {
                 this.isHovered = true;
                 this.onHover();
+                this.onHoverChange(true);
             }
         } else {
             if (this.isHovered) {
                 this.isHovered = false;
                 this.onHoverLeave();
+                this.onHoverChange(false);
             }
         }
     }
@@ -764,6 +766,10 @@ export class BaseControl3D {
         }
     }
 
+    onHoverChange(isHovered) {
+        // Override in subclasses
+    }
+
     setEnabled(enabled) {
         this.isEnabled = enabled;
         this.updateVisualState();
@@ -963,13 +969,13 @@ export class BaseControl3D {
                     'Authorization': `Bearer ${apiKey}`
                 },
                 body: JSON.stringify({
-                    model: 'gpt-3.5-turbo',
+                    model: 'gpt-6-luna',
                     messages: [{
                         role: 'user',
                         content: prompt
                     }],
-                    max_tokens: 20,
-                    temperature: 0.8
+                    max_completion_tokens: 2000, // includes the model's reasoning
+                    reasoning_effort: 'low'
                 })
             });
 
@@ -1030,8 +1036,7 @@ export class BaseControl3D {
         this.transformControls = new TransformControls(this.camera, this.renderer.domElement);
         this.transformControls.setMode('translate'); // Translation mode (XYZ arrows)
         this.transformControls.setSpace('world'); // World space coordinates
-        this.transformControls.attach(this.group);
-        this.transformControls.visible = false; // Hidden by default
+        // Attached in showTransformControls(): an attached gizmo is hit-tested even while hidden
 
         // Store event handlers for proper cleanup
         this.onDraggingChanged = (event) => {
@@ -1053,7 +1058,7 @@ export class BaseControl3D {
         this.transformControls.addEventListener('change', this.onTransformChange);
 
         // Add to scene
-        this.scene.add(this.transformControls);
+        this.scene.add(this.transformControls.getHelper());
     }
 
     showTransformControls() {
@@ -1062,15 +1067,12 @@ export class BaseControl3D {
             if (!this.transformControls.object) {
                 this.transformControls.attach(this.group);
             }
-            this.transformControls.visible = true;
-            this.transformControls.update();
         }
     }
 
     hideTransformControls() {
         if (this.transformControls) {
-            this.transformControls.visible = false;
-            // Detach from group to prevent any update issues
+            // Detaching also hides the gizmo
             this.transformControls.detach();
             // Ensure OrbitControls is re-enabled when hiding TransformControls
             const orbitControls = ControlRegistry.orbitControls;
@@ -1090,7 +1092,7 @@ export class BaseControl3D {
     }
 
     updateTransformControls() {
-        if (this.transformControls && this.transformControls.visible) {
+        if (this.transformControls && this.transformControls.object) {
             this.transformControls.update();
         }
     }
@@ -1117,7 +1119,7 @@ export class BaseControl3D {
 
             // Detach and remove from scene
             this.transformControls.detach();
-            this.scene.remove(this.transformControls);
+            this.scene.remove(this.transformControls.getHelper());
             this.transformControls.dispose();
             this.transformControls = null;
 

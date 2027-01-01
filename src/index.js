@@ -74,9 +74,7 @@ export { LandscapeRoom } from './environments/LandscapeRoom.js';
 export { CoordinateRoom } from './environments/CoordinateRoom.js';
 export { StarfieldBackground } from './environments/StarfieldBackground.js';
 
-// ── AI ─────────────────────────────────────────────────────
-export { AIChatBot3D } from './controls/AIChatBot3D.js';
-export { AIPortal3D } from './controls/AIPortal3D.js';
+// ── AI (additional) ────────────────────────────────────────
 export { SemanticGhost } from './ai/SemanticGhost.js';
 
 // ── Interactions ───────────────────────────────────────────

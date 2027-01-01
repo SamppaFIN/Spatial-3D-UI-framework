@@ -78,8 +78,8 @@
     <script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
         }
     }
     </script>
@@ -183,7 +183,7 @@
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Time Range** ⏱️\\n\\nSelect data time range',
+                content: '**Time Range** ⏱️\n\nSelect data time range',
                 position: 'right',
                 offset: [2.0, 0, 0]
             },
@@ -203,7 +203,7 @@
             offColor: 0x666666,
             renderer: renderer,
             tooltip: {
-                content: '**Sales Filter** 💰\\n\\nToggle sales data visibility',
+                content: '**Sales Filter** 💰\n\nToggle sales data visibility',
                 position: 'right',
                 offset: [2.0, 0, 0]
             }
@@ -219,7 +219,7 @@
             offColor: 0x666666,
             renderer: renderer,
             tooltip: {
-                content: '**Revenue Filter** 💵\\n\\nToggle revenue data visibility',
+                content: '**Revenue Filter** 💵\n\nToggle revenue data visibility',
                 position: 'right',
                 offset: [2.0, 0, 0]
             }
@@ -235,7 +235,7 @@
             offColor: 0x666666,
             renderer: renderer,
             tooltip: {
-                content: '**Users Filter** 👥\\n\\nToggle users data visibility',
+                content: '**Users Filter** 👥\n\nToggle users data visibility',
                 position: 'right',
                 offset: [2.0, 0, 0]
             }
@@ -252,7 +252,7 @@
             offColor: 0x666666,
             renderer: renderer,
             tooltip: {
-                content: '**Edit Mode** ✏️\\n\\nToggle transform handles',
+                content: '**Edit Mode** ✏️\n\nToggle transform handles',
                 position: 'right',
                 offset: [2.0, 0, 0]
             },
@@ -270,13 +270,13 @@
 
         // Sales KPI
         const salesKPI = new TextDisplay3D(scene, camera, [CENTER_ZONE_X - 4, 2.5, CENTER_ZONE_Z], {
-            content: `# 💰 Sales\\n\\n## ${dashboardData.sales.current.toLocaleString()}\\n\\n*Updated just now*`,
+            content: `# 💰 Sales\n\n## ${dashboardData.sales.current.toLocaleString()}\n\n*Updated just now*`,
             width: 3.0,
             height: 2.0,
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Sales KPI** 💰\\n\\nTotal sales count',
+                content: '**Sales KPI** 💰\n\nTotal sales count',
                 position: 'top',
                 offset: [0, 1.5, 0]
             }
@@ -284,13 +284,13 @@
 
         // Revenue KPI
         const revenueKPI = new TextDisplay3D(scene, camera, [CENTER_ZONE_X + 4, 2.5, CENTER_ZONE_Z], {
-            content: `# 💵 Revenue\\n\\n## $${dashboardData.revenue.current.toLocaleString()}\\n\\n*Updated just now*`,
+            content: `# 💵 Revenue\n\n## $${dashboardData.revenue.current.toLocaleString()}\n\n*Updated just now*`,
             width: 3.0,
             height: 2.0,
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Revenue KPI** 💵\\n\\nTotal revenue',
+                content: '**Revenue KPI** 💵\n\nTotal revenue',
                 position: 'top',
                 offset: [0, 1.5, 0]
             }
@@ -298,13 +298,13 @@
 
         // Users KPI
         const usersKPI = new TextDisplay3D(scene, camera, [CENTER_ZONE_X - 4, -0.5, CENTER_ZONE_Z], {
-            content: `# 👥 Active Users\\n\\n## ${dashboardData.users.current.toLocaleString()}\\n\\n*Updated just now*`,
+            content: `# 👥 Active Users\n\n## ${dashboardData.users.current.toLocaleString()}\n\n*Updated just now*`,
             width: 3.0,
             height: 2.0,
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Users KPI** 👥\\n\\nActive users count',
+                content: '**Users KPI** 👥\n\nActive users count',
                 position: 'top',
                 offset: [0, 1.5, 0]
             }
@@ -312,13 +312,13 @@
 
         // Conversion KPI
         const conversionKPI = new TextDisplay3D(scene, camera, [CENTER_ZONE_X + 4, -0.5, CENTER_ZONE_Z], {
-            content: `# 📈 Conversion\\n\\n## ${dashboardData.conversion.current}%\\n\\n*Updated just now*`,
+            content: `# 📈 Conversion\n\n## ${dashboardData.conversion.current}%\n\n*Updated just now*`,
             width: 3.0,
             height: 2.0,
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Conversion Rate** 📈\\n\\nConversion percentage',
+                content: '**Conversion Rate** 📈\n\nConversion percentage',
                 position: 'top',
                 offset: [0, 1.5, 0]
             }
@@ -348,7 +348,7 @@
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Sales Trend** 📊\\n\\nSales over time',
+                content: '**Sales Trend** 📊\n\nSales over time',
                 position: 'left',
                 offset: [-2.5, 0, 0]
             }
@@ -371,7 +371,7 @@
             mode: 0,
             renderer: renderer,
             tooltip: {
-                content: '**Revenue Chart** 💵\\n\\nRevenue by month',
+                content: '**Revenue Chart** 💵\n\nRevenue by month',
                 position: 'left',
                 offset: [-2.5, 0, 0]
             }
@@ -393,23 +393,23 @@
                 {
                     title: '📊 Data Sources',
                     contentHeight: 3.0,
-                    content: `# Data Sources\\n\\n## Active Integrations:\\n- Google Analytics\\n- Stripe Payments\\n- Custom API\\n\\n*Last sync: Just now*`
+                    content: `# Data Sources\n\n## Active Integrations:\n- Google Analytics\n- Stripe Payments\n- Custom API\n\n*Last sync: Just now*`
                 },
                 {
                     title: '🎯 Performance Metrics',
                     contentHeight: 3.0,
-                    content: `# Performance\\n\\n## Key Metrics:\\n- Load Time: 1.2s\\n- API Response: 45ms\\n- Uptime: 99.9%\\n\\n*All systems operational*`
+                    content: `# Performance\n\n## Key Metrics:\n- Load Time: 1.2s\n- API Response: 45ms\n- Uptime: 99.9%\n\n*All systems operational*`
                 },
                 {
                     title: '⚙️ Settings',
                     contentHeight: 3.0,
-                    content: `# Dashboard Settings\\n\\n## Options:\\n- Auto-refresh: Enabled\\n- Notifications: On\\n- Theme: Dark\\n\\n*Configure your dashboard*`
+                    content: `# Dashboard Settings\n\n## Options:\n- Auto-refresh: Enabled\n- Notifications: On\n- Theme: Dark\n\n*Configure your dashboard*`
                 }
             ],
             openItems: [0],
             renderer: renderer,
             tooltip: {
-                content: '**Analytics** 📋\\n\\nDetailed information',
+                content: '**Analytics** 📋\n\nDetailed information',
                 position: 'left',
                 offset: [-3.0, 0, 0]
             }
@@ -488,6 +488,18 @@
 
             // Update FPS
             updateFPS();
+        }
+
+        let lastFpsTime = performance.now();
+        let frameCount = 0;
+        function updateFPS() {
+            frameCount++;
+            const elapsed = performance.now() - lastFpsTime;
+            if (elapsed >= 1000) {
+                document.getElementById('fps-counter').textContent = `FPS: ${Math.round(frameCount * 1000 / elapsed)}`;
+                frameCount = 0;
+                lastFpsTime = performance.now();
+            }
         }
 
         animate();
