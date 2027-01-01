@@ -1,3 +1,4 @@
+import { ControlRegistry } from '../core/ControlRegistry.js';
 import * as THREE from 'three';
 import { AudioHaptics } from '../utils/AudioHaptics.js';
 
@@ -163,6 +164,8 @@ export class SpatialControls {
     }
 
     onMouseMove(event) {
+        if (this.isControlDragged()) return;
+
         // Handle Hover Pop
         this.checkHover(event);
 
@@ -374,8 +377,14 @@ export class SpatialControls {
         }
     }
 
+    // A slider or similar is being dragged: the camera must stay still
+    isControlDragged() {
+        return ControlRegistry.getAll().some(control => control.isDragging);
+    }
+
     onTouchMove(event) {
         event.preventDefault(); // Prevent scrolling while interacting with 3D scene
+        if (this.isControlDragged()) return;
 
         if (event.touches.length === 1 && this.isDragging) {
             // One finger: Look logic

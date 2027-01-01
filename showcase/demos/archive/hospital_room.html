@@ -275,30 +275,18 @@
 
 
         // Vital Text Panel
-        const vitalsHtml = `
-            <div style="font-family: 'Exo 2', sans-serif; color: #005577;">
-                <div style="font-size: 1.5em; font-weight: bold; margin-bottom: 10px;">SUBJECT: J. DOE</div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                    <div>
-                        <div style="font-size: 0.8em; opacity: 0.7;">CORE TEMP</div>
-                        <div style="font-size: 1.8em;">-40°C</div>
-                    </div>
-                    <div>
-                        <div style="font-size: 0.8em; opacity: 0.7;">OXYGEN</div>
-                        <div style="font-size: 1.8em;">99%</div>
-                    </div>
-                </div>
-                <div style="margin-top: 20px; padding: 10px; background: rgba(255,255,255,0.5); border-radius: 5px;">
-                    STATUS: HIBERNATION CYCLE 42<br>
-                    Next scheduled wake: +200 years
-                </div>
-            </div>
-        `;
+        const vitalsText = [
+            '### SUBJECT: J. DOE',
+            '**CORE TEMP** -40°C',
+            '**OXYGEN** 99%',
+            'STATUS: HIBERNATION CYCLE 42',
+            'Next scheduled wake: +200 years'
+        ].join('\n');
 
         const vitalsDisplay = new TextDisplay3D(scene, camera, [-1.2, 0.6, 0.1], {
             width: 2.2,
             height: 1.5,
-            content: vitalsHtml,
+            content: vitalsText,
             backgroundColor: 'rgba(255, 255, 255, 0.3)',
             borderColor: '#fff'
         });
@@ -348,8 +336,7 @@
             requestAnimationFrame(animate);
 
             // Updates
-            if (metaChart) metaChart.update();
-            if (thawChart) thawChart.update();
+            ControlRegistry.getAll().forEach(control => control.update?.());
 
             // Snow movement
             snow.rotation.y += 0.001;

@@ -195,6 +195,7 @@ export class RadialMenu3D extends BaseControl3D {
         if (this.activeIndex !== -1) {
             const item = this.items[this.activeIndex];
             if (item.action) item.action();
+            this.config.onSelect?.(item, this.activeIndex);
             console.log(`Radial Click: ${item.label}`);
 
             // Pulse effect?

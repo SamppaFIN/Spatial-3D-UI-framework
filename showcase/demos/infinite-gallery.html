@@ -138,32 +138,6 @@
         });
 
         env.add(radialMenu.group);
-        // Add manual update for radial menu hover logic if not in updatables loop by default control logic
-        // RadialMenu3D mainly updates on event, but might have animations.
-        // Let's ensure interaction works.
-
-        // INTERACTION MANAGER for Radial Menu
-        const raycaster = new THREE.Raycaster();
-        const mouse = new THREE.Vector2();
-
-        function onMouseMove(event) {
-            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
-            // Radial Menu needs explicit event passing if it's not hooking window itself (BaseControl usually acts on provided logic or requires manual)
-            // Checking RadialMenu3D: it has onMouseMove(event). We need to bridge it.
-            radialMenu.onMouseMove(event); // Pass event
-        }
-
-        function onClick(event) {
-            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
-            // Check interaction
-            radialMenu.onClick();
-        }
-
-        window.addEventListener('mousemove', onMouseMove);
-        window.addEventListener('click', onClick);
-
 
         // C. SPATIAL SCROLLER (Timeline)
         // Curved strip weaving between portals? Or floor guide?

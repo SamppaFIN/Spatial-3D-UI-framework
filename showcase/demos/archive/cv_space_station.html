@@ -483,12 +483,12 @@
 
             // === NAVIGATION HUB ===
             const navMenu = new RadialMenu3D(scene, camera, [8, 0, 18], {
-                items: ['Identity', 'Timeline', 'Skills', 'Projects', 'Mission', 'Contact', 'Settings'],
+                items: ['Identity', 'Timeline', 'Skills', 'Projects', 'Mission', 'Contact', 'Settings'].map(label => ({ label })),
                 radius: 2.5,
                 onSelect: (item) => {
-                    console.log("Navigating to:", item);
-                    if (item === 'Contact') contactModal.open();
-                    if (item === 'Settings') settingsModal.open();
+                    console.log("Navigating to:", item.label);
+                    if (item.label === 'Contact') contactModal.open();
+                    if (item.label === 'Settings') settingsModal.open();
                 }
             });
             new HaloCard3D(scene, camera, [8, 3, 18], {

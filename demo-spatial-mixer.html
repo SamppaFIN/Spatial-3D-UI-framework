@@ -64,6 +64,7 @@
     <script type="module">
         import * as THREE from 'three';
         import { Scene3D } from './src/core/Scene3D.js';
+        import { ControlRegistry } from './src/core/ControlRegistry.js';
         import { Slider3D } from './src/controls/Slider3D.js';
         import { Button3D } from './src/controls/Button3D.js';
         import { EchoInteraction3D } from './src/controls/EchoInteraction3D.js';
@@ -183,6 +184,7 @@
                 // To scale from bottom need translation.
             });
 
+            ControlRegistry.getAll().forEach(control => control.update?.());
             scene3D.render();
         }
         animate();

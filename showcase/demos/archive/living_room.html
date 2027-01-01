@@ -238,7 +238,7 @@
         ['AIR PURIFIER', 'HOLOGRAMS', 'SOUND MASKING'].forEach((label, i) => {
             const toggle = new Toggle3D(scene, camera, [0, 1.0 - i * 0.8, 0.1], {
                 label: label,
-                initialState: true,
+                isOn: true,
                 color: toggleColor
             });
             sysPanel.add(toggle.group);
@@ -329,8 +329,7 @@
             rain.geometry.attributes.position.needsUpdate = true;
 
             // Updates
-            if (slider1) slider1.update();
-            if (slider2) slider2.update();
+            ControlRegistry.getAll().forEach(control => control.update?.());
 
             scene3D.render();
         }

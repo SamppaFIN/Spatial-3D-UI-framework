@@ -466,7 +466,8 @@
 
         activeControls.push({ control: sliderExp, scene: expScene });
 
-        sliderExp.on('change', ({ valueIndex }) => {
+        sliderExp.on('change', () => {
+            const valueIndex = sliderExp.get('valueIndex');
             const modeName = modes[valueIndex];
             document.getElementById('badge-experience').innerText = modeName;
             document.getElementById('badge-experience').style.color = sliderExp.get('fillColor');

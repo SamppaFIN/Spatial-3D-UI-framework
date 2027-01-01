@@ -326,7 +326,7 @@
             const yPos = 2.4 - (i * 0.8);
             const toggle = new Toggle3D(scene, camera, [-0.5, yPos, 0.1], {
                 label: sys,
-                initialState: i === 3, // Only shields up initially
+                isOn: i === 3, // Only shields up initially
                 color: 0xff3333 // Red toggles
             });
             // Adjust local pos relative to group center easier
@@ -430,8 +430,7 @@
                 if (ast.mesh.position.z > 10) ast.mesh.position.z = -30; // Reset
             });
 
-            if (chart1) chart1.update();
-            if (chart2) chart2.update();
+            ControlRegistry.getAll().forEach(control => control.update?.());
 
             scene3D.render();
         }

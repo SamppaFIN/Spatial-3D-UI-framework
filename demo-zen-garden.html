@@ -146,6 +146,7 @@
         scene3D.scene.add(roseStone.group);
 
         // 4. Floating 'Droplets' (Background)
+        const drops = [];
         for (let i = 0; i < 5; i++) {
             const scale = 0.5 + Math.random() * 0.5;
             const x = (Math.random() - 0.5) * 10;
@@ -165,10 +166,8 @@
                 offset: Math.random() * Math.PI * 2,
                 baseY: y
             };
-            drop.onUpdate = function () { // Custom update hook if system allows, otherwise handle in animation loop
-                this.group.position.y = this.userData.baseY + Math.sin(Date.now() * 0.001 + this.userData.offset) * 0.5;
-            };
             scene3D.scene.add(drop.group);
+            drops.push(drop);
         }
 
         // Animation Loop
@@ -180,6 +179,10 @@
             waterStone.update();
             jadeStone.update();
             roseStone.update();
+            drops.forEach(drop => {
+                drop.update();
+                drop.group.position.y = drop.userData.baseY + Math.sin(Date.now() * 0.001 + drop.userData.offset) * 0.5;
+            });
 
             // Render
             scene3D.render();

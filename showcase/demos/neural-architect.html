@@ -246,7 +246,7 @@
                 } else if (STORY.state === 'SIGNAL_LOST') {
                     // Keep pinging
                     echoSystem.triggerPulse(new THREE.Vector3(0, 0, 5));
-                } else if (STORY.state === 'STABILIZING' && slider.value > 90) {
+                } else if (STORY.state === 'STABILIZING' && slider.getValue() > 90) {
                     // Phase: Compile
                     STORY.state = 'COMPILED';
                     STORY.status("MANIFESTED");

@@ -17,6 +17,7 @@ export class MarkdownRenderer {
         html = this.escapeHtml(html);
         
         // Parse markdown syntax
+        html = this.parseHeadings(html);
         html = this.parseBold(html);
         html = this.parseItalic(html);
         html = this.parseCode(html);
@@ -41,6 +42,15 @@ export class MarkdownRenderer {
         return div.innerHTML;
     }
     
+    /**
+     * Parse headings: # text, ## text, ### text
+     */
+    static parseHeadings(text) {
+        const sizes = ['1.6em', '1.4em', '1.2em'];
+        return text.replace(/^(#{1,3}) +(.+)$/gm, (match, hashes, title) =>
+            `<strong style="font-size: ${sizes[hashes.length - 1]}">${title}</strong>`);
+    }
+
     /**
      * Parse bold text: **text** or __text__
      */

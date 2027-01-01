@@ -293,11 +293,6 @@ export class Gomboc3D extends BaseControl3D {
         } else {
             this.toggleWireframe();
         }
-
-        const onClick = this.get('onClick');
-        if (onClick && typeof onClick === 'function') {
-            onClick(this);
-        }
     }
 
     onHoverChange(isHovered) {

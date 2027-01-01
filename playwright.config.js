@@ -5,6 +5,7 @@ export default defineConfig({
     testDir: './tests',
     testMatch: '**/*.spec.js',
     fullyParallel: true,
+    timeout: 60 * 1000, // software rendering is slow in CI
     forbidOnly: !!process.env.CI,
     retries: process.env.CI ? 2 : 0,
     workers: process.env.CI ? 1 : undefined,

@@ -27,7 +27,7 @@ No installation required! Use ES6 modules directly:
 
 ```html
 <script type="module">
-    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js';
     import Scene3D from './src/core/Scene3D.js';
     import Button3D from './src/controls/Button3D.js';
     // ... your code
@@ -65,7 +65,7 @@ No installation required! Use ES6 modules directly:
 ### 2. Initialize Scene (app.js)
 
 ```javascript
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js';
 import Scene3D from './src/core/Scene3D.js';
 
 // Create scene

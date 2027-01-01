@@ -18,13 +18,22 @@
         import * as THREE from 'three';
         import * as UI from '/src/index.js';
 
-        const scene3D = new UI.Scene3D({ container: document.body, cameraPosition: [0, 0, 6] });
+        // ?stage=SpatialEnvironment: controls listen to events themselves instead of through Scene3D
         const updatables = [];
-        (function animate() {
-            requestAnimationFrame(animate);
-            updatables.forEach(item => item.update(0.016));
-            scene3D.render();
-        })();
+        let scene3D;
+        if (location.search.includes('SpatialEnvironment')) {
+            scene3D = new UI.SpatialEnvironment(document.body, { cameraPos: [0, 0, 6] });
+            scene3D.init();
+            scene3D.add({ update: () => updatables.forEach(item => item.update(0.016)) }, true);
+            scene3D.start();
+        } else {
+            scene3D = new UI.Scene3D({ container: document.body, cameraPosition: [0, 0, 6] });
+            (function animate() {
+                requestAnimationFrame(animate);
+                updatables.forEach(item => item.update(0.016));
+                scene3D.render();
+            })();
+        }
 
         Object.assign(window, { THREE, UI, scene3D, updatables, ready: true });
     </script>

@@ -374,11 +374,6 @@ export class MeissnerBody3D extends BaseControl3D {
     handleClick(intersect) {
         super.handleClick(intersect);
         this.toggleWireframe();
-
-        const onClick = this.get('onClick');
-        if (onClick && typeof onClick === 'function') {
-            onClick(this);
-        }
     }
 
     onHoverChange(isHovered) {

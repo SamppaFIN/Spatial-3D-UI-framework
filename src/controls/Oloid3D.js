@@ -306,12 +306,6 @@ export class Oloid3D extends BaseControl3D {
 
         // Toggle wireframe on click
         this.toggleWireframe();
-
-        // Trigger callback if provided
-        const onClick = this.get('onClick');
-        if (onClick && typeof onClick === 'function') {
-            onClick(this);
-        }
     }
 
     /**

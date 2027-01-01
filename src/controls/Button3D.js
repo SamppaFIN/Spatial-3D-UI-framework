@@ -891,22 +891,20 @@ export class Button3D extends BaseControl3D {
         // Play sound effect
         this.playSound();
 
-        // Toggle color or execute callback
-        if (this.config.onClick) {
-            this.config.onClick(this);
-        } else {
+        // Toggle color when there is no callback (super.handleClick runs the callback)
+        if (!this.config.onClick) {
             this.isRed = !this.isRed;
             this.currentColor = this.isRed ? this.colorRed : this.colorGreen;
 
             this.createGradientTexture();
             if (this.mesh.material) {
                 this.mesh.material.map = this.gradientTexture;
-                this.mesh.material.emissive.setHex(this.currentColor);
+                this.mesh.material.emissive?.setHex(this.currentColor); // EchoInteraction3D swaps the material
                 this.mesh.material.emissiveIntensity = 0.6;
             }
 
             if (this.glowMesh) {
-                this.glowMesh.material.color.setHex(this.currentColor);
+                this.glowMesh.material.color?.setHex(this.currentColor);
             }
         }
 

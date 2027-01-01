@@ -59,7 +59,7 @@
         // Track selector radial menu
         const trackMenu = new RadialMenu3D(env.scene, env.camera, [5, 1.2, -2.5], {
             items: tracks.map(t => ({ label: t, icon: '🎵' })),
-            onSelect: (m, idx) => {
+            onSelect: (item, idx) => {
                 currentTrack = idx;
                 visualizer.animationSpeed = 0.5 + idx*0.4;
                 stageLight.color.setHSL(idx/5, 1, 0.5);

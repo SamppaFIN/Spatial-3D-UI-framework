@@ -24,7 +24,7 @@ Transform traditional web UI controls into **immersive 3D spatial interfaces** t
 ## Technology Stack
 
 ### Core Technologies
-- **Three.js** (v0.160.0) - 3D rendering engine
+- **Three.js** (v0.188.0) - 3D rendering engine
 - **OrbitControls** - Camera navigation
 - **TransformControls** - Object manipulation in edit mode
 - **CSS3DRenderer** - HTML overlays for text and charts

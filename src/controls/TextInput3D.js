@@ -70,6 +70,7 @@ export class TextInput3D extends BaseControl3D {
         input.style.width = '1px';
         input.style.height = '1px';
         input.style.pointerEvents = 'none';
+        if (this.config.maxLength) input.maxLength = this.config.maxLength;
 
         // Sync Logic
         input.addEventListener('input', (e) => {

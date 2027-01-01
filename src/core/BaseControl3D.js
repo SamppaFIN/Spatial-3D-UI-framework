@@ -249,8 +249,8 @@ export class BaseControl3D {
 
     setupEventListeners() {
         // Skip per-control window listeners when centralized raycaster is active
-        // (Scene3D handles all mouse/touch events centrally via _bindMouseRaycaster +
-        //  _bindTouchHover — one raycaster, not N per control)
+        // (Scene3D handles all mouse/touch events centrally via _bindPointerEvents —
+        //  one raycaster, not N per control)
         if (ControlRegistry._centralizedRaycaster) return;
 
         // Store bound handlers for proper removal
@@ -259,6 +259,7 @@ export class BaseControl3D {
         this._onMouseDown = this.onMouseDown.bind(this);
         this._onMouseUp = this.onMouseUp.bind(this);
         this._onTouchStart = this.onTouchStart.bind(this);
+        this._onTouchMove = this.onTouchMove.bind(this);
         this._onTouchEnd = this.onTouchEnd.bind(this);
 
         // Mouse move for hover effects
@@ -273,6 +274,7 @@ export class BaseControl3D {
 
         // Touch events
         window.addEventListener('touchstart', this._onTouchStart);
+        window.addEventListener('touchmove', this._onTouchMove);
         window.addEventListener('touchend', this._onTouchEnd);
     }
 
@@ -698,39 +700,21 @@ export class BaseControl3D {
         }
     }
 
+    // Touch drags use the mouse handlers; the browser turns taps into mouse events itself
     onTouchStart(event) {
-        if (!this.isEnabled) return;
-        // Do NOT preventDefault globally immediately
+        const { clientX, clientY } = event.touches[0];
+        this.onMouseDown({ clientX, clientY, target: event.target });
+    }
 
-        const touch = event.touches[0];
-        const syntheticEvent = {
-            clientX: touch.clientX,
-            clientY: touch.clientY,
-            target: event.target,
-            preventDefault: () => event.preventDefault(), // Pass through
-            stopPropagation: () => event.stopPropagation()
-        };
-
-        // onMouseDown will check intersection. 
-        // If it hits, we should probably prevent default there or handle it.
-        // But onMouseDown doesn't return anything. 
-        // Let's check intersection explicitly here first.
-
-        if (this.camera) {
-            const intersect = this.checkIntersection(this.camera, syntheticEvent);
-            if (intersect) {
-                event.preventDefault(); // Only block if we hit this control
-                this.onMouseDown(syntheticEvent);
-            }
-        }
+    onTouchMove(event) {
+        if (!this.isPressed) return;
+        const { clientX, clientY } = event.touches[0];
+        this.onMouseMove({ clientX, clientY, target: event.target });
     }
 
     onTouchEnd(event) {
-        // Only prevent if we were pressing this control
-        if (this.isPressed) {
-            event.preventDefault();
-            this.onMouseUp(event);
-        }
+        const { clientX, clientY } = event.changedTouches[0];
+        this.onMouseUp({ clientX, clientY, target: event.target });
     }
 
     handleClick() {
@@ -1162,6 +1146,7 @@ export class BaseControl3D {
         window.removeEventListener('mousedown', this._onMouseDown);
         window.removeEventListener('mouseup', this._onMouseUp);
         window.removeEventListener('touchstart', this._onTouchStart);
+        window.removeEventListener('touchmove', this._onTouchMove);
         window.removeEventListener('touchend', this._onTouchEnd);
     }
 }

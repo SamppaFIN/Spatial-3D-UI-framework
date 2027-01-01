@@ -64,18 +64,6 @@ test.describe('Components', () => {
         expect(errors).toEqual([]);
     });
 
-    test('text input takes typed text', async ({ page, errors }) => {
-        await page.evaluate(() => {
-            const { scene, camera, renderer } = scene3D;
-            window.input = new UI.TextInput3D(scene, camera, [0, 0, 0], { renderer, placeholder: 'Name' });
-            updatables.push(input);
-            input.focus();
-        });
-        await page.keyboard.type('Aurora');
-        expect(await page.evaluate(() => input.getValue())).toBe('Aurora');
-        expect(errors.filter(text => !text.includes('unicode-font-resolver'))).toEqual([]);
-    });
-
     test('flow field attractors pull particles', async ({ page, errors }) => {
         const distances = await page.evaluate(async () => {
             const { scene, camera, renderer } = scene3D;
@@ -99,3 +87,97 @@ test.describe('Components', () => {
         expect(errors).toEqual([]);
     });
 });
+
+// Scene3D forwards pointer events to the controls; in a SpatialEnvironment they listen themselves
+for (const stage of ['Scene3D', 'SpatialEnvironment']) {
+    test.describe(`Pointer events in ${stage}`, () => {
+        // Screen position of a world point
+        const screen = (page, x, y) => page.evaluate(([x, y]) => {
+            const point = new THREE.Vector3(x, y, 0).project(scene3D.camera);
+            return [(point.x + 1) / 2 * innerWidth, (1 - point.y) / 2 * innerHeight];
+        }, [x, y]);
+
+        test.beforeEach(async ({ page }) => {
+            await page.goto(`/tests/fixtures/components.html?stage=${stage}`);
+            await page.waitForFunction(() => window.ready);
+            await page.evaluate(() => { window.calls = []; });
+        });
+
+        test('a click runs onClick once', async ({ page, errors, isMobile }) => {
+            let count = 0;
+            for (const name of ['Button3D', 'Oloid3D', 'Toggle3D']) {
+                await page.evaluate((name) => {
+                    const { scene, camera, renderer } = scene3D;
+                    window.control = new UI[name](scene, camera, [0, 0, 0], { renderer, onClick: control => calls.push(`${name} ${control.isOn}`) });
+                    updatables.splice(0, 1, control);
+                }, name);
+                const [x, y] = await screen(page, 0, 0);
+                await (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+                await expect.poll(() => page.evaluate(() => calls.length)).toBeGreaterThan(count);
+                await page.waitForTimeout(300); // Time for a second call to show up
+                count = await page.evaluate(() => calls.length);
+                await page.evaluate(() => control.dispose());
+            }
+            expect(await page.evaluate(() => calls)).toEqual(['Button3D undefined', 'Oloid3D undefined', 'Toggle3D true']);
+            expect(errors).toEqual([]);
+        });
+
+        test('a slider follows a drag', async ({ page, errors, isMobile }) => {
+            test.skip(isMobile, 'Playwright has no touch drag');
+            await page.evaluate(() => {
+                const { scene, camera, renderer } = scene3D;
+                updatables.push(new UI.Slider3D(scene, camera, [0, 0, 0], {
+                    renderer, min: 0, max: 100, value: 50,
+                    onChange: (slider, value) => calls.push(value),
+                    onChangeEnd: (slider, value) => calls.push(`end ${value}`)
+                }));
+            });
+            await page.mouse.move(...await screen(page, 0, 0));
+            await page.mouse.down();
+            await page.mouse.move(...await screen(page, 1, 0), { steps: 4 });
+            await page.mouse.move(...await screen(page, 1, 2)); // The drag continues outside the slider
+            await page.mouse.up();
+            await page.mouse.move(...await screen(page, -1, 0));
+            const calls = await page.evaluate(() => window.calls);
+            expect(calls.at(-2)).toBeGreaterThan(65);
+            expect(calls.at(-1)).toBe(`end ${calls.at(-2)}`);
+            expect(errors).toEqual([]);
+        });
+
+        test('a modal closes from its button and does not block controls while closed', async ({ page, errors, isMobile }) => {
+            test.skip(isMobile, 'Same path as the click test');
+            await page.evaluate(() => {
+                const { scene, camera, renderer } = scene3D;
+                window.modal = new UI.Modal3D(scene, camera, [0, 0, 1], { renderer, width: 3, height: 2, isOpen: true });
+                const button = new UI.Button3D(scene, camera, [0, 0, 0], { renderer, onClick: () => calls.push('behind') });
+                updatables.push(modal, button);
+            });
+            await page.waitForTimeout(300);
+            const close = await page.evaluate(() => {
+                const point = modal.closeButtonMesh.getWorldPosition(new THREE.Vector3()).project(scene3D.camera);
+                return [(point.x + 1) / 2 * innerWidth, (1 - point.y) / 2 * innerHeight];
+            });
+            await page.mouse.click(...close);
+            await expect.poll(() => page.evaluate(() => modal.isOpen)).toBe(false);
+            await page.waitForFunction(() => !modal.modalMesh.visible);
+
+            await page.mouse.click(...await screen(page, 0, 0));
+            await expect.poll(() => page.evaluate(() => calls)).toEqual(['behind']);
+            expect(errors).toEqual([]);
+        });
+
+        test('a text input takes typed text after a click', async ({ page, errors, isMobile }) => {
+            test.skip(isMobile, 'Same path as the click test');
+            await page.evaluate(() => {
+                const { scene, camera, renderer } = scene3D;
+                window.input = new UI.TextInput3D(scene, camera, [0, 0, 0], { renderer, placeholder: 'Name', maxLength: 6 });
+                updatables.push(input);
+            });
+            await page.mouse.click(...await screen(page, 0, 0));
+            await expect.poll(() => page.evaluate(() => input.isFocused)).toBe(true);
+            await page.keyboard.type('Aurora 3D');
+            expect(await page.evaluate(() => input.getValue())).toBe('Aurora');
+            expect(errors.filter(text => !text.includes('unicode-font-resolver'))).toEqual([]);
+        });
+    });
+}

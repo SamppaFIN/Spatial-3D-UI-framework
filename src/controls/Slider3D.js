@@ -504,6 +504,14 @@ export class Slider3D extends BaseControl3D {
         return Math.max(min, Math.min(max, val));
     }
 
+    getValue() {
+        return this.get('value');
+    }
+
+    notify(callback) {
+        this.config[callback]?.(this, this.get('value'), this.get('valueIndex'));
+    }
+
     setValue(newValue) {
         const values = this.get('values');
         if (values && Array.isArray(values)) {
@@ -526,6 +534,7 @@ export class Slider3D extends BaseControl3D {
             this.updateFillState();
             this.updateValueDisplay();
             this.emit('change', { key, value });
+            this.notify('onChange');
         }
 
         const criticalKeys = [
@@ -600,6 +609,7 @@ export class Slider3D extends BaseControl3D {
         if (this.isDragging) {
             this.isDragging = false;
             this.isPressed = false;
+            this.notify('onChangeEnd');
 
             document.removeEventListener('mousemove', this.boundOnMouseMove);
             document.removeEventListener('mouseup', this.boundOnMouseUp);

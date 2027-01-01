@@ -304,8 +304,8 @@
         // --- MODAL ---
         const infoModal = new Modal3D(scene, camera, [0, 1.8, 1.5], {
             title: 'SECURITY BREACH',
-            width: 2.5,
-            height: 1.8,
+            width: 3.2,
+            height: 2.8,
             color: 0x880000,
             billboardMode: 'none'
         });
@@ -348,9 +348,7 @@
             }
 
             // Update components
-            if (usernameInput) usernameInput.update();
-            if (passwordInput) passwordInput.update();
-            if (infoModal) infoModal.update();
+            ControlRegistry.getAll().forEach(control => control.update?.());
 
             scene3D.render();
 

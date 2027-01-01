@@ -133,8 +133,8 @@ export class Toggle3D extends BaseControl3D {
     }
 
     handleClick(intersect) {
+        this.toggle(); // First, so that onClick sees the new state
         super.handleClick(intersect);
-        this.toggle();
     }
 
     onStateChange(key, value, oldValue) {

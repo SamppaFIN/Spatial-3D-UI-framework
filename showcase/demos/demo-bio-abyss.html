@@ -167,10 +167,10 @@
             }
             marineSnow.geometry.attributes.position.needsUpdate = true;
 
+            ControlRegistry.getAll().forEach(control => control.update?.());
+
             // Animate Jellyfish floating
             jellyfishList.forEach((jelly, index) => {
-                jelly.update();
-
                 // Bobbing motion
                 const group = jelly.getGroup();
                 group.position.y += Math.sin(time + index) * 0.005;

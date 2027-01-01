@@ -23,6 +23,8 @@ export class Scene3D {
         this.renderer = null;
         this.controls = null;
         this.htmlOverlay = null;
+        this._raycaster = new THREE.Raycaster();
+        this._pointer = new THREE.Vector2();
 
         this.init();
     }
@@ -146,6 +148,8 @@ export class Scene3D {
             // Only trigger for single-finger taps (not pinch/swipe)
             if (e.changedTouches.length !== 1) return;
 
+            if (this._controlAt(e.changedTouches[0])) return; // The control handles its own double tap
+
             const now = Date.now();
             if (now - lastTapTime < DOUBLE_TAP_DELAY) {
                 // Double tap detected — reset camera
@@ -160,18 +164,16 @@ export class Scene3D {
 
         // Also support double-click on desktop for consistency
         canvas.addEventListener('dblclick', (e) => {
+            if (this._controlAt(e)) return; // The control focuses the camera on itself
             this._animateCameraReset(defaultPos, defaultTarget);
             this._pulseCanvasBorder();
         });
 
-        // 4. Touch hover raycaster — highlight nearest control on touch move
-        this._bindTouchHover(canvas);
-
-        // 5. Centralized mouse raycaster — replaces per-control window listeners.
+        // 4. Centralized pointer events — replaces per-control window listeners.
         //    One raycaster, one set of listeners, dispatches to matching control.
-        this._bindMouseRaycaster(canvas);
+        this._bindPointerEvents(canvas);
 
-        // 6. Flag: signal to BaseControl3D that centralized raycaster is active.
+        // 5. Flag: signal to BaseControl3D that centralized raycaster is active.
         //    This prevents per-control window listeners from being registered.
         if (!this._centralizedFlagSet) {
             ControlRegistry._centralizedRaycaster = true;
@@ -223,193 +225,89 @@ export class Scene3D {
     }
 
     /**
-     * Touch-based raycaster: on touch-move (single finger, not rotating),
-     * find the nearest registered control and simulate hover.
+     * Centralized pointer handling: one raycast finds the nearest visible control,
+     * and the event is forwarded to that control's own handlers.
      * @private
      */
-    _bindTouchHover(canvas) {
-        const raycaster = new THREE.Raycaster();
-        const mouse = new THREE.Vector2();
-        let lastHovered = null;
+    _bindPointerEvents(canvas) {
+        let hovered = null;
+        let pressed = null;
+        let touched = null;
 
-        canvas.addEventListener('touchmove', (e) => {
-            // Only for single-finger moves (not pinch)
-            if (e.touches.length !== 1) return;
-
-            const touch = e.touches[0];
-            const rect = canvas.getBoundingClientRect();
-
-            // Normalize to NDC (-1 to +1)
-            mouse.x = ((touch.clientX - rect.left) / rect.width) * 2 - 1;
-            mouse.y = -((touch.clientY - rect.top) / rect.height) * 2 + 1;
-
-            raycaster.setFromCamera(mouse, this.camera);
-
-            // Get all registered control meshes
-            const allControls = ControlRegistry.getAll();
-            const meshes = allControls
-                .map(c => c.mesh || c.group)
-                .filter(Boolean);
-
-            if (meshes.length === 0) return;
-
-            const intersects = raycaster.intersectObjects(meshes, true);
-
-            // Clear previous hover
-            if (lastHovered && (!intersects.length || !this._isSameControl(lastHovered, intersects[0].object, allControls))) {
-                const prev = this._findControlByMesh(lastHovered, allControls);
-                if (prev && prev.onHoverLeave) prev.onHoverLeave();
-                if (prev) prev.isHovered = false;
-                lastHovered = null;
+        const leave = (e) => {
+            hovered.onMouseMove(e);
+            if (hovered.isHovered) { // Still under the pointer, but behind another control
+                hovered.isHovered = false;
+                hovered.onHoverLeave();
+                hovered.onHoverChange(false);
             }
+            hovered = null;
+        };
 
-            // Set new hover
-            if (intersects.length > 0) {
-                const hit = intersects[0].object;
-                if (!lastHovered || !this._isSameControl(lastHovered, hit, allControls)) {
-                    lastHovered = hit;
-                    const ctrl = this._findControlByMesh(hit, allControls);
-                    if (ctrl) {
-                        ctrl.isHovered = true;
-                        if (ctrl.onHover) ctrl.onHover();
-                    }
-                }
-            }
+        const move = (e) => {
+            // A pressed control keeps the pointer until release (slider drag)
+            const control = pressed || this._controlAt(e);
+            if (hovered && hovered !== control) leave(e);
+            hovered = control;
+            if (hovered) hovered.onMouseMove(e);
+        };
+
+        const press = (e, control) => {
+            pressed = control;
+            if (pressed) pressed.onMouseDown(e);
+        };
+
+        const release = (e) => {
+            if (pressed) pressed.onMouseUp(e);
+            pressed = null;
+        };
+
+        canvas.addEventListener('mousemove', move);
+        canvas.addEventListener('mousedown', (e) => press(e, this._controlAt(e)));
+        window.addEventListener('mouseup', release);
+        canvas.addEventListener('click', (e) => this._controlAt(e)?.onMouseClick(e));
+
+        // Touch: only drags are handled here, the browser turns taps into the mouse events above
+        const toPointer = ({ clientX, clientY }) => ({ clientX, clientY, target: canvas });
+
+        canvas.addEventListener('touchstart', (e) => {
+            touched = e.touches.length === 1 ? this._controlAt(e.touches[0]) : null;
         }, { passive: true });
 
-        // Clear hover on touch end
-        canvas.addEventListener('touchend', () => {
-            if (lastHovered) {
-                const allControls = ControlRegistry.getAll();
-                const ctrl = this._findControlByMesh(lastHovered, allControls);
-                if (ctrl && ctrl.onHoverLeave) ctrl.onHoverLeave();
-                if (ctrl) ctrl.isHovered = false;
-                lastHovered = null;
-            }
-        });
-    }
+        canvas.addEventListener('touchmove', (e) => {
+            if (e.touches.length !== 1) return; // Not for pinch
+            const pointer = toPointer(e.touches[0]);
+            if (touched && !pressed) press(pointer, touched);
+            move(pointer);
+        }, { passive: true });
 
-    /**
-     * Centralized desktop mouse raycaster — replaces per-control window listeners.
-     * One raycaster, one mousemove listener, dispatches to matching control.
-     * @private
-     */
-    _bindMouseRaycaster(canvas) {
-        const raycaster = new THREE.Raycaster();
-        const mouse = new THREE.Vector2();
-        let lastHovered = null;
-        let lastClickTime = 0;
-        let clickTimeout = null;
-        const DOUBLE_CLICK_DELAY = 500;
-
-        const getNDC = (clientX, clientY) => {
-            const rect = canvas.getBoundingClientRect();
-            mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-            mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-        };
-
-        const getIntersectingControl = () => {
-            const allControls = ControlRegistry.getAll();
-            const meshes = allControls
-                .map(c => c.mesh || c.group)
-                .filter(Boolean);
-            if (meshes.length === 0) return null;
-
-            raycaster.setFromCamera(mouse, this.camera);
-            const intersects = raycaster.intersectObjects(meshes, true);
-            if (intersects.length === 0) return null;
-
-            return this._findControlByMesh(intersects[0].object, allControls);
-        };
-
-        // ── Mouse move → hover ──
-        canvas.addEventListener('mousemove', (e) => {
-            getNDC(e.clientX, e.clientY);
-            const ctrl = getIntersectingControl();
-
-            if (ctrl !== lastHovered) {
-                // Leave previous
-                if (lastHovered) {
-                    lastHovered.isHovered = false;
-                    if (lastHovered.onHoverLeave) lastHovered.onHoverLeave();
-                    lastHovered.emit?.('hoverleave', { type: 'hoverleave' });
-                }
-                // Enter new
-                if (ctrl) {
-                    ctrl.isHovered = true;
-                    if (ctrl.onHover) ctrl.onHover();
-                    ctrl.emit?.('hoverenter', { type: 'hoverenter' });
-                }
-                lastHovered = ctrl;
-            }
-        });
-
-        // ── Click → select / double-click ──
-        canvas.addEventListener('click', (e) => {
-            getNDC(e.clientX, e.clientY);
-            const ctrl = getIntersectingControl();
-            if (!ctrl) return;
-
-            const now = Date.now();
-            if (now - lastClickTime < DOUBLE_CLICK_DELAY && lastClickTime > 0 && ctrl === lastHovered) {
-                // Double-click
-                if (clickTimeout) { clearTimeout(clickTimeout); clickTimeout = null; }
-                ctrl.emit?.('dblclick', { type: 'dblclick' });
-                if (ctrl.onDoubleClick) ctrl.onDoubleClick();
-                if (ctrl.focusCamera) ctrl.focusCamera();
-                lastClickTime = 0;
-            } else {
-                lastClickTime = now;
-                if (clickTimeout) clearTimeout(clickTimeout);
-                clickTimeout = setTimeout(() => {
-                    ctrl.emit?.('click', { type: 'click' });
-                    if (ctrl.onClickCallback) ctrl.onClickCallback(ctrl);
-                    clickTimeout = null;
-                }, DOUBLE_CLICK_DELAY);
-            }
-        });
-
-        // ── Mouse down / up → press / release ──
-        canvas.addEventListener('mousedown', (e) => {
-            getNDC(e.clientX, e.clientY);
-            const ctrl = getIntersectingControl();
-            if (ctrl) {
-                ctrl.isPressed = true;
-                ctrl.emit?.('press', { type: 'press' });
-            }
-        });
-
-        canvas.addEventListener('mouseup', (e) => {
-            // Release all pressed controls
-            ControlRegistry.getAll().forEach(c => {
-                if (c.isPressed) {
-                    c.isPressed = false;
-                    c.emit?.('release', { type: 'release' });
-                }
-            });
-        });
-
-        // ── Touch click ──
         canvas.addEventListener('touchend', (e) => {
-            if (e.changedTouches.length !== 1) return;
-            const touch = e.changedTouches[0];
-            getNDC(touch.clientX, touch.clientY);
-            const ctrl = getIntersectingControl();
-            if (ctrl) {
-                ctrl.emit?.('click', { type: 'click' });
-                if (ctrl.onClickCallback) ctrl.onClickCallback(ctrl);
-            }
+            const pointer = toPointer(e.changedTouches[0]);
+            release(pointer);
+            if (hovered) leave(pointer);
+            touched = null;
         });
     }
 
     /**
-     * Check if a hit object belongs to the same control as the last hovered.
+     * Find the nearest visible control under a mouse event or touch.
      * @private
      */
-    _isSameControl(lastMesh, newMesh, allControls) {
-        const lastCtrl = this._findControlByMesh(lastMesh, allControls);
-        const newCtrl = this._findControlByMesh(newMesh, allControls);
-        return lastCtrl === newCtrl;
+    _controlAt({ clientX, clientY }) {
+        const rect = this.canvas.getBoundingClientRect();
+        this._pointer.set(
+            ((clientX - rect.left) / rect.width) * 2 - 1,
+            -((clientY - rect.top) / rect.height) * 2 + 1
+        );
+        this._raycaster.setFromCamera(this._pointer, this.camera);
+
+        const isVisible = (object) => !object || (object.visible && isVisible(object.parent));
+        const controls = ControlRegistry.getAll();
+        const hit = this._raycaster
+            .intersectObjects(controls.filter(c => c.group && c.onMouseMove).map(c => c.group), true)
+            .find(({ object }) => !object.isPoints && isVisible(object)); // Particles do not catch clicks
+
+        return hit ? this._findControlByMesh(hit.object, controls) : null;
     }
 
     /**

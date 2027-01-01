@@ -3,7 +3,7 @@
 > **Next-generation 3D user interface library for immersive web experiences**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Three.js](https://img.shields.io/badge/Three.js-0.160.0-green.svg)](https://threejs.org/)
+[![Three.js](https://img.shields.io/badge/Three.js-0.188.0-green.svg)](https://threejs.org/)
 [![GitHub Pages](https://img.shields.io/badge/demo-live-brightgreen.svg)](https://samppafin.github.io/Spatial-3D-UI-framework/)
 
 ## 🚀 Overview
@@ -421,14 +421,14 @@ When building with this framework, follow these principles:
 
 ```javascript
 // Three.js (CDN — no npm needed)
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js';
 
 // OR if using importmap:
 // <script type="importmap">
 // {
 //   "imports": {
-//     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-//     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+//     "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+//     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
 //   }
 // }
 // </script>
@@ -472,8 +472,8 @@ import { Chart3D } from './src/controls/Chart3D.js';
     <script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
         }
     }
     </script>
@@ -677,8 +677,8 @@ Visit `http://localhost:3002` to see the showcase.
     <script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
         }
     }
     </script>
@@ -725,7 +725,7 @@ Visit `http://localhost:3002` to see the showcase.
 
 ## 🛠️ Technology Stack
 
-- **[Three.js](https://threejs.org/)** v0.160.0 - 3D rendering engine
+- **[Three.js](https://threejs.org/)** v0.188.0 - 3D rendering engine
 - **ES6 Modules** - Modern JavaScript architecture
 - **WebGL** - Hardware-accelerated graphics
 - **Pure JavaScript** - No framework dependencies
